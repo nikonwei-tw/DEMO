@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>兼任續開評估 116 試行版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 行政討論草案，冷靜、可逐項確認
+   IDEA: 印在會議桌上的分年推動路線圖與年度行事曆泳道表
+   PICTURE: 學期路線圖＋試行學期泳道時程圖，關鍵路徑以深青色標出
+   COLOUR and TYPE: 白底墨字、單一深青色；Noto Serif TC 標題 + Noto Sans TC
+   LAYOUT: 結論 → 路線圖 → 試行學期泳道 → 步驟表 → 試行與全面 → 規則 → 待確認 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecee);--mut:light-dark(#56616a,#9aa7ad);--rule:light-dark(#d6dce0,#2a3639);--teal:light-dark(#0b5d63,#53b4ba);--on:light-dark(#ffffff,#0b1315);--tint:light-dark(#e5f0f1,#15292c);--soft:light-dark(#f4f6f7,#141e21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Noto Serif TC",serif;font-weight:600;line-height:1.2;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(26px,3.6vw,42px)}h2{font-size:clamp(21px,2.4vw,28px)}
+.mut{color:var(--mut)}.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}th{font-size:14px;color:var(--mut);font-weight:700;border-bottom:2px solid var(--ink)}
+.nw{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--rule)}
+.kick{font-size:14px;color:var(--mut);margin:0 0 10px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin-top:22px}
+.keys div{border-top:2px solid var(--teal);padding-top:10px}
+.keys b{display:block;font-size:17px;margin-bottom:4px}
+</style>
+<header class="band top"><div class="wrap">
+<p class="kick">兼任教師續開課程評估｜分年推動時程（討論草案）・教務處・115 年 12 月</p>
+<h1>115-2 前導試填、116-1 系統開發、116-2 全面試行</h1>
+<div class="keys">
+<div><b>開發時程需與資訊中心討論</b>資訊中心目前尚未得知此案。頁面上的時程（116 年 6 月需求書定稿、116 年 8 月至 117 年 1 月開發測試、117 年 1 月上線）為教務處初估，需由教務處主管與資訊中心討論確認。</div>
+<div><b>評估不進三級課委會</b>課委會審「課」（新開課程、科目表），續開評估審「這門課由這位兼任老師上是否合適」。由系所初評、院備查，與課委會平行進行。</div>
+<div><b>續聘不經教評，期限看網路開課</b>試行那年比照往年開課時程：網路開課 5/20 起，系主任初評 5/15 前完成，意願調查放在 2 月。新聘兼任照原程序送系、院教評，不做續開評估。</div>
+<div><b>評估表對應人事室的續聘審議面向</b>人事室續聘公告（115.11.04）要求各單位綜合評估期中預警、成績繳交時效、課程大綱、數位教學、教學評量、課堂經營、教學精進，和評估表項目幾乎一致。評估表是把這份要求變成書面依據。</div>
+<div><b>117 學年正式實施</b>117 年 11–12 月預排 118 學年課程，供預算估鐘點；118 年春正式評估，未評估的兼任授課課程不能送出開課。</div>
+</div>
+</div></header>
+
+<style>
+.figwrap{overflow-x:auto;margin-top:8px}
+.figwrap svg{display:block;width:100%;min-width:920px;height:auto;color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif}
+.g{stroke:var(--rule);stroke-width:1}.gy{stroke:var(--mut);stroke-width:1.2}
+.ln{fill:var(--soft)}
+.lab{font-size:14px;font-weight:700;fill:currentColor}.lab2{font-size:12px;fill:var(--mut)}
+.hd{font-size:12px;fill:var(--mut)}.yr{font-size:13px;font-weight:700;fill:currentColor}
+.ph{fill:var(--tint)}.phc{fill:var(--teal)}.pht{font-size:13px;font-weight:700;fill:currentColor}.phct{font-size:13px;font-weight:700;fill:var(--on)}
+.bc{fill:var(--teal)}.bct{fill:var(--on);font-size:12px;font-weight:700}
+.bn{fill:var(--tint);stroke:var(--teal);stroke-width:1}.bnt{fill:currentColor;font-size:12px}
+.bm{fill:none;stroke:var(--mut);stroke-width:1.2;stroke-dasharray:4 3}.bmt{fill:var(--mut);font-size:12px}
+.dm{fill:var(--ink)}
+.mt{font-size:12px;fill:currentColor}.mtc{font-size:12px;font-weight:700;fill:var(--teal)}
+.ar{stroke:var(--teal);stroke-width:2;fill:none}
+figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:70ch}
+</style>
+<section class="band"><div class="wrap">
+<h2>分年推動：前導試填、系統開發、全面試行，117 學年正式實施</h2>
+<p class="mut">每欄一個學期；深青色是試行與正式實施時的評估作業。</p>
+<figure style="margin:0">
+<div class="figwrap">
+<svg viewBox="0 0 1200 430" role="img" aria-label="分年推動路線圖：115-2 前導試填、116-1 系統開發、116-2 全面試行評估 117 學年課程、117 學年正式實施">
+<g id="rmgrid"></g>
+<g id="rmbars"></g>
+</svg>
+</div>
+<figcaption>115-2 的前導試填不需資訊中心開發，可用 Excel 版評估表在 2–3 個系所先試，結果直接寫進需求書。試行學期（116-2）的完整月份安排見下一張圖。</figcaption>
+</figure>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>試行學期：117 年春各單位在哪個月做什麼</h2>
+<p class="mut">時間軸從 116 年 11 月到 117 年 12 月；日期比照 115-1 開課時程與 115 學年人事室公告推估。深青色為續聘的關鍵路徑。</p>
+<figure style="margin:0">
+<div class="figwrap">
+<svg viewBox="0 0 1200 585" role="img" aria-label="試行學期泳道時程圖：117年1月評估表上線、2月意願調查、3月至5月15日系主任初評、5月20日至6月5日網路開課僅提示、6月續聘提聘">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="var(--teal)"/></marker></defs>
+<rect class="ln" x="0" y="150" width="1200" height="100"/>
+<rect class="ln" x="0" y="350" width="1200" height="100"/>
+<g id="grid"></g>
+<text class="yr" x="224" y="20" text-anchor="middle">116 年</text>
+<text class="yr" x="742" y="20" text-anchor="middle">117 年</text>
+<g id="months"></g>
+<line class="g" x1="0" x2="1200" y1="50" y2="50"/><line class="g" x1="0" x2="1200" y1="150" y2="150"/><line class="g" x1="0" x2="1200" y1="250" y2="250"/><line class="g" x1="0" x2="1200" y1="350" y2="350"/><line class="g" x1="0" x2="1200" y1="450" y2="450"/><line class="g" x1="0" x2="1200" y1="550" y2="550"/>
+<text class="lab" x="12" y="96">會計室</text><text class="lab2" x="12" y="114">預算審議</text>
+<text class="lab" x="12" y="196">系所・教師</text><text class="lab2" x="12" y="214">調查、初評、預排</text>
+<text class="lab" x="12" y="296">人事室</text><text class="lab2" x="12" y="314">教評、續聘</text>
+<text class="lab" x="12" y="396">課委會</text><text class="lab2" x="12" y="414">系→院→校、教務會議</text>
+<text class="lab" x="12" y="496">教務處</text><text class="lab2" x="12" y="514">課務組、資訊系統</text>
+
+<rect class="bm" x="224" y="78" width="148" height="44" rx="4"/>
+<text class="bmt" x="298" y="96" text-anchor="middle">117 學年預算審議</text><text class="bmt" x="298" y="113" text-anchor="middle">試行年照舊填表</text>
+<rect class="bn" x="1112" y="78" width="74" height="44" rx="4"/>
+<text class="bnt" x="1149" y="96" text-anchor="middle">118 預算</text><text class="bnt" x="1149" y="113" text-anchor="middle">預排估鐘點</text>
+
+<rect class="bc" x="372" y="178" width="74" height="44" rx="4"/>
+<text class="bct" x="409" y="196" text-anchor="middle">意願調查</text><text class="bct" x="409" y="213" text-anchor="middle">教師填寫</text>
+<rect class="bc" x="447" y="178" width="182" height="44" rx="4"/>
+<text class="bct" x="538" y="196" text-anchor="middle">系主任初評</text><text class="bct" x="538" y="213" text-anchor="middle">5/15 前完成</text>
+<rect class="bn" x="1038" y="178" width="148" height="44" rx="4"/>
+<text class="bnt" x="1112" y="196" text-anchor="middle">預排 118 學年課程</text><text class="bnt" x="1112" y="213" text-anchor="middle">正式實施起點</text>
+<line class="ar" x1="1149" y1="178" x2="1149" y2="126" marker-end="url(#ah)"/>
+
+<path class="dm" d="M163,293l7,7l-7,7l-7,-7z"/><text class="mt" x="156" y="280">116-2 新聘收件 11 月初</text>
+<path class="dm" d="M267,293l7,7l-7,7l-7,-7z"/><text class="mt" x="267" y="326" text-anchor="middle">續聘提聘 12 月中</text>
+<path class="dm" d="M334,293l7,7l-7,7l-7,-7z"/><text class="mt" x="334" y="342" text-anchor="middle">教師應聘 1 月中</text>
+<rect class="bn" x="520" y="278" width="78" height="44" rx="4"/>
+<text class="bnt" x="559" y="296" text-anchor="middle">新聘兼任</text><text class="bnt" x="559" y="313" text-anchor="middle">系院教評</text>
+<path class="dm" d="M609,293l7,7l-7,7l-7,-7z"/><text class="mt" x="609" y="338" text-anchor="middle">新聘收件 5 月初</text>
+<rect class="bm" x="680" y="278" width="70" height="44" rx="4"/>
+<text class="bmt" x="715" y="296" text-anchor="middle">117-1 續聘</text><text class="bmt" x="715" y="313" text-anchor="middle">待確認</text>
+<path class="dm" d="M1051,293l7,7l-7,7l-7,-7z"/><text class="mt" x="1051" y="280" text-anchor="middle">117-2 新聘收件</text>
+<path class="dm" d="M1155,293l7,7l-7,7l-7,-7z"/><text class="mt" x="1155" y="280" text-anchor="middle">續聘 12 月中</text><text class="mt" x="1140" y="326" text-anchor="middle">沿用春季評估</text>
+<path class="ar" d="M629,200H655V476" marker-end="url(#ah)"/>
+<text class="mtc" x="662" y="240">續聘：不經教評</text>
+
+<rect class="bn" x="372" y="378" width="155" height="44" rx="4"/>
+<text class="bnt" x="449" y="396" text-anchor="middle">系→院課委會</text><text class="bnt" x="449" y="413" text-anchor="middle">新開課程、科目表</text>
+<path class="dm" d="M539,393l7,7l-7,7l-7,-7z"/><text class="mt" x="539" y="372" text-anchor="middle">校課委會 4 月</text>
+<path class="dm" d="M590,393l7,7l-7,7l-7,-7z"/><text class="mt" x="620" y="440" text-anchor="end">教務會議 4–5 月</text>
+
+<rect class="bc" x="298" y="478" width="74" height="44" rx="4"/>
+<text class="bct" x="335" y="496" text-anchor="middle">評估表上線</text><text class="bct" x="335" y="513" text-anchor="middle">帶入116-1</text>
+<rect class="bc" x="641" y="478" width="37" height="44" rx="4"/>
+<text class="mtc" x="684" y="496">網路開課 5/20–6/5</text><text class="mt" x="684" y="513">試行：未評估僅提示</text>
+<path class="dm" d="M508,493l7,7l-7,7l-7,-7z"/><text class="mt" x="508" y="474" text-anchor="middle">預轉開課資料 3 月底</text>
+
+<rect class="bc" x="760" y="560" width="16" height="12" rx="2"/><text class="hd" x="782" y="570">關鍵路徑</text>
+<rect class="bn" x="850" y="560" width="16" height="12" rx="2"/><text class="hd" x="872" y="570">一般作業</text>
+<rect class="bm" x="940" y="560" width="16" height="12" rx="2"/><text class="hd" x="962" y="570">照舊、未串接</text>
+<path class="dm" d="M1060,560l6,6l-6,6l-6,-6z"/><text class="hd" x="1072" y="570">期限或會議</text>
+</svg>
+</div>
+<figcaption>兼任續聘每學期辦一次，不經教評會；人事室的續聘條件包含「已開課程」，所以系主任初評的結果先帶進網路開課，開課完成後系所再到人力資源管理平台提聘。第 2 學期在 12 月中前提聘，第 1 學期的評量要到 1 月才有，所以沿用春季評估。新聘兼任另走原本的系院教評程序。窄螢幕可左右捲動圖表。</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>逐步流程：誰在什麼時候交出什麼</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>時間</th><th>步驟</th><th>負責</th><th>內容</th><th>產出・交給誰</th></tr></thead>
+<tbody id="steps"></tbody>
+</table></div>
+<p class="mut" style="font-size:14px;margin-top:14px">117 年的日期都比照往年推估（網路開課 5/20–6/5、預轉開課資料 3 月底、新聘收件 5 月初、續聘提聘 12 月中），實際日期以當年度開課時程計畫與人事室公告為準。</p>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>全面試行與正式實施的差別</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>項目</th><th>116-2 全面試行（117 年春評估 117 學年課程）</th><th>117 學年正式實施（118 年春評估 118 學年課程）</th></tr></thead>
+<tbody id="phase"></tbody>
+</table></div>
+</div></section>
+
+<style>
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 40px;align-items:start}
+.tri h3{font-size:18px;margin:0 0 8px}
+.tri ul{margin:0;padding-inline-start:1.2em}.tri li{margin:7px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.t1{background:var(--teal);color:var(--on)}.t2{background:var(--tint);color:var(--ink)}.t3{border:1px solid var(--mut);color:var(--mut)}
+</style>
+<section class="band"><div class="wrap">
+<h2>試行怎麼做，哪些情況要評估</h2>
+<div class="tri">
+<div>
+<h3>從前導試填到試行</h3>
+<ul>
+<li><b>115-2 前導試填：</b>選 2–3 個兼任老師較多的系所，用 Excel 版評估表試填幾門課，檢查項目好不好填、配分是否合理。不需資訊中心開發，結果直接寫進需求書。</li>
+<li><b>116-2 全面試行，系統提供：</b>兼任授課課程清單，帶入教學評量、大綱上傳、期中預警、成績繳交等教務資料，以及各評估項目。</li>
+<li><b>系主任評估後產出評估表：</b>預設由系所存查。提課程委員會時只提課程層面摘要（例如哪些課建議調整授課教師），不逐一討論教師分數。</li>
+<li><b>不擋開課，也不直接影響續聘。</b></li>
+<li><b>記錄使用情況：</b>各系評估幾門課、分數分布、系主任判斷與系統建議的差異。117 年 7 月試行檢討，用來校正 70 分門檻與配分。</li>
+<li><b>117 學年正式實施：</b>未評估的課不能送出，但保留例外通道。</li>
+</ul>
+</div>
+<div>
+<h3>適用對象規則</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>情況</th><th>評估</th><th>處理方式</th></tr></thead>
+<tbody id="rules"></tbody>
+</table></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.ask{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 36px}
+.ask h3{font-size:18px;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.ask ul{margin:0;padding-inline-start:1.2em}.ask li{margin:6px 0}
+.dec h3{color:var(--teal);border-color:var(--teal)}
+</style>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>跨單位待確認事項</h2>
+<p class="mut">這些答案會改變上面的日期，建議先與長官確認方向後再逐一詢問。</p>
+<div class="ask" id="ask"></div>
+</div></section>
+
+<footer class="band" style="font-size:14px"><div class="wrap mut">
+資料來源：人事室〈輔仁大學 115 學年度校評會議召開時程一覽表〉；人事室 115 學年度第 2 學期專兼任教職員續聘公告（115.11.04，輔校人字第 1150021654 號）；人事室〈辦理新聘、改聘教師資格審查及申請教師證書應繳電子檔編排規則〉（113.08.26）；教務處〈115 學年度第 1 學期開課及選課時程計畫（定稿）〉。117 年各項日期比照上述資料推估；兼任續聘不經教評會為教務處現行認知；第 1 學期續聘提聘時間待人事室確認。
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* 路線圖 */
+const sem=[['115-2','115.12–116.07'],['116-1','116.08–117.01'],['116-2','117.02–117.07'],['117-1','117.08–118.01'],['117-2','118.02–118.07']];
+const X=i=>150+206*i;
+let rg='';
+sem.forEach((s,i)=>{rg+=`<text class="yr" x="${X(i)+103}" y="22" text-anchor="middle">${s[0]}</text><text class="hd" x="${X(i)+103}" y="40" text-anchor="middle">${s[1]}</text>`});
+const ph=[[0,1,'前導試填',0],[1,2,'系統開發',0],[2,3,'全面試行',1],[3,5,'正式實施',0]];
+ph.forEach(p=>{const x=X(p[0])+4,w=206*(p[1]-p[0])-8;rg+=`<rect class="${p[3]?'phc':'ph'}" x="${x}" y="52" width="${w}" height="26" rx="3"/><text class="${p[3]?'phct':'pht'}" x="${x+w/2}" y="70" text-anchor="middle">${p[2]}</text>`});
+const lanes=[['教務處','規劃、說明、檢討'],['資訊中心','系統開發'],['系所・教師','試填、評估、預排'],['人事室・會計室','續聘、預算']];
+lanes.forEach((l,i)=>{const y=90+80*i;if(i%2===0)rg=`<rect class="ln" x="0" y="${y}" width="1200" height="80"/>`+rg;rg+=`<line class="g" x1="0" x2="1200" y1="${y}" y2="${y}"/><text class="lab" x="12" y="${y+36}">${l[0]}</text><text class="lab2" x="12" y="${y+54}">${l[1]}</text>`});
+rg+=`<line class="g" x1="0" x2="1200" y1="410" y2="410"/>`;
+for(let i=0;i<=5;i++)rg+=`<line class="g" x1="${X(i)}" x2="${X(i)}" y1="8" y2="410"/>`;
+document.getElementById('rmgrid').innerHTML=rg;
+/* [lane, col, line1, line2, style c/n/m] */
+const rb=[
+[0,0,'跨單位確認、規則定案','與資訊中心討論開發時程','n'],
+[0,1,'說明會、協助系統測試','彙整測試問題給資訊中心','n'],
+[0,2,'全面試行管理','117.07 試行檢討','c'],
+[0,3,'修訂作業原則','公告正式實施','n'],
+[0,4,'正式實施','未評估不能開課','c'],
+[1,0,'與教務處討論開發時程','需求書定稿（初估 116.06）','m'],
+[1,1,'系統開發、測試','117.01 評估表上線','c'],
+[1,2,'試行支援與修正','網路開課顯示評估狀態','n'],
+[1,3,'預排、開課檢核開發','117.11 預排上線','n'],
+[1,4,'開課檢核上線','依人事資料放行新聘','n'],
+[2,0,'前導試填','2–3 系以 Excel 試填','n'],
+[2,1,'參加說明會','盤點兼任授課課程','n'],
+[2,2,'意願調查、系主任初評','評估 117 學年課程','c'],
+[2,3,'預排 118 學年課程','117.11–12','n'],
+[2,4,'正式評估','評估 118 學年課程','c'],
+[3,0,'確認續聘時程與條件','116-1 續聘照舊','m'],
+[3,1,'116-2 續聘照舊','117 學年預算照舊','m'],
+[3,2,'117-1 續聘','參考試行評估結果','n'],
+[3,3,'118 學年預算','以預排資料估鐘點','n'],
+[3,4,'118-1 續聘','以評估結果為依據','n']
+];
+const cls={c:['bc','bct'],n:['bn','bnt'],m:['bm','bmt']};
+document.getElementById('rmbars').innerHTML=rb.map(b=>{const x=X(b[1])+8,y=90+80*b[0]+16,[r,t]=cls[b[4]];return `<rect class="${r}" x="${x}" y="${y}" width="190" height="48" rx="4"/><text class="${t}" x="${x+95}" y="${y+20}" text-anchor="middle">${esc(b[2])}</text><text class="${t}" x="${x+95}" y="${y+38}" text-anchor="middle">${esc(b[3])}</text>`}).join('');
+
+/* 月份泳道格線 */
+const g=document.getElementById('grid'),mo=document.getElementById('months');
+const ms=['11月','12月','1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+let gh='',mh='';
+for(let i=0;i<=14;i++){const x=150+74*i;gh+=`<line class="${i===2?'gy':'g'}" x1="${x}" x2="${x}" y1="${i===2?8:30}" y2="550"/>`}
+ms.forEach((m,i)=>{mh+=`<text class="hd" x="${150+74*i+37}" y="44" text-anchor="middle">${m}</text>`});
+g.innerHTML=gh;mo.innerHTML=mh;
+
+const steps=[
+['116.03–05','前導試填','教務處、2–3 個系所','以 Excel 版評估表試填幾門課，檢查項目與配分','試填結果 → 寫進需求書'],
+['116.06（初估）','需求書定稿','教務處、資訊中心','評估項目、資料來源、流程與權限定案，交資訊中心排入開發','系統需求書'],
+['116.08–117.01（初估）','系統開發與測試','資訊中心、教務處','教務處協助測試、彙整問題給資訊中心；117 年 1 月下旬上線','評估系統'],
+['116.11–12','說明會','教務處','向系所說明試行做法：評估結果系所存查、不擋開課','—'],
+['117.01 下旬','評估表開放','資訊中心','建立兼任授課課程清單；自動帶入 116-1 教學評量、大綱上傳、期中預警、成績繳交等系統資料','可填寫的評估表'],
+['117.02（約 2 週）','意願調查','系秘書發送、教師填寫','系所發送公版通知（續開意願調查／新開課程邀請）；教師勾選意願、填職能加分並上傳佐證；電話確認者可由秘書代按同意，評估內容仍由教師自填','教師意願與加分資料 → 系主任'],
+['117.03–05.15','系所初評','系主任','填第 5–9 向度；系統合併計算，只顯示總分與建議（建議續開／有條件續開／不予續開）；與系統建議不同時須填說明','評估表（系所存查；提課委會時只提課程層面摘要）→ 院備查'],
+['117.03 底','預轉前期開課資料','資訊中心','比照往年預轉開課資料；評估狀態對應到預轉的兼任授課課程','網路開課預帶資料'],
+['117.04','新聘兼任 系、院教評','系所、學院、人事室','新聘兼任照原程序送系、院教評，只填意願與職能，不做續開評估','117-1 新聘案（5 月初收件）'],
+['117.05.20–06.05','網路開課','系秘書、系主任、院長','預帶課程顯示評估狀態；試行年未評估僅提示，不擋送出','117 學年開課資料'],
+['117.06（待確認）','117-1 續聘提聘','系所人事承辦','依網路開課結果，到人力資源管理平台線上續聘（人事室條件：得聘員額、已開課程、兼課同意）','教師線上應聘'],
+['117.06–07','開課聘任比對、試行檢討','教務處、人事室','比對「有課無聘」「有聘無課」；彙整各系使用情況與分數分布，校正門檻與配分','試行報告 → 長官、117 學年作業原則'],
+['117.11–12','預排 118 學年課程','系秘書','預帶本學年課程、填暫定授課教師（正式實施的起點）','118 學年鐘點預估 → 會計室'],
+['117.11–12 中','117-2 續聘提聘','系所、人事室','第 2 學期課程沿用春季評估；課程異動或換人才補評估','教師線上應聘']
+];
+document.getElementById('steps').innerHTML=steps.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="nw"':''}>${i===1?'<b>'+esc(c)+'</b>':esc(c)}</td>`).join('')}</tr>`).join('');
+
+const phase=[
+['系統','評估表、資料自動帶入、評估表產出','加上預排課程、開課送出檢核、依人事資料放行新聘'],
+['預算','117 學年照舊由各單位填表','117 年 11–12 月預排 118 學年課程，系統產出鐘點預估'],
+['評估範圍','全校兼任授課課程（排除臨床教師等身分）','同左'],
+['評估結果','系所存查；提課委會只提課程層面摘要；記錄使用情況','作為續聘依據'],
+['開課檢核','未評估僅提示，不擋送出','未評估不能送出；課程異動時也檢查'],
+['課委會資料','照舊','訂好開課原則（哪些課走三級三審、哪些院備查）；會議紀錄、通過日期進系統']
+];
+document.getElementById('phase').innerHTML=phase.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+
+const rules=[
+['續聘兼任，原課續開','t1','要評估','完整評估：系統帶入資料、系主任填第 5–9 向度、教師自填加分'],
+['續聘兼任，開新課','t1','要評估','課程相關項目顯示「無資料」，只評教師的部分'],
+['新聘兼任','t3','不評估','資格由三級教評會把關，只填意願與職能；正式實施後系統依人事資料辨識「新聘（教評通過）」，開課時自動放行'],
+['新聘老師隔年再開課','t1','要評估','轉為續聘，進入完整評估'],
+['臨時代課、學期中換人','t2','例外','正式實施擋開課時保留例外通道，事後補評估（處理方式待決）'],
+['臨床教師、醫院聘任等身分','t3','排除','暫不納入（範圍待決）']
+];
+document.getElementById('rules').innerHTML=rules.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td><span class="tag ${r[1]}">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join('');
+
+const ask=[
+['長官決策點',['請教務處主管與資訊中心討論開發時程與人力（資訊中心尚未得知此案）','前導試填選哪幾個系所（3–4 月系所正忙四個四分之一、科目表與修業規則修訂，宜挑意願高的系所）','評估結果的去處：系所存查為原則，提課委會只提課程層面摘要','「有條件續開」「不予續開」的後續處理：誰通知老師、可否申覆','例外與排除：臨時代課、學期中換人；臨床教師、醫院聘任等身分','評估資料期間：建議用最近一個完整學年（上學年第 2 學期＋本學年第 1 學期）'],true],
+['資訊中心',['開發時程（教務處初估：116 年 6 月需求書定稿、116 年 8 月至 117 年 1 月開發測試、117 年 1 月上線），待教務處主管與資訊中心討論','可自動帶入哪些資料：教學評量、大綱上傳、期中預警、成績繳交','試行年：評估表產出（PDF）供系所存查，並記錄各系使用情況','正式實施：預排功能（117 年 11 月）、開課送出檢核、依人事資料放行新聘','兼任老師未聘任時 LDAP 帳號未開，要如何登入填寫']],
+['人事室',['已知（115-2 續聘公告）：每學期續聘；11 月初發文、12 月中前系所於人力資源管理平台提聘、1 月中前教師線上應聘；條件為得聘員額、已開課程、兼課同意，並列七項審議面向','第 1 學期續聘的公告時間與提聘截止日（推估 6 月）；兼任聘期起訖','系所提聘時，主任、院長是否簽核；評估表能否作為公告所列「綜合評估」的書面依據','兼任教師不續聘是否須事先告知、輔導改善（公告只寫給職員），有無申覆管道','其他續聘限制：年齡上限、每學期授課時數上限','能否提供聘任資料（含新聘身分），供開課比對與辨識新聘']],
+['會計室',['117 學年預算照舊；118 學年（117 年 11–12 月審議）能否改用系統預排資料估鐘點，格式與截止日','預排與實際開課的落差，需要什麼形式的報表']],
+['課務組',['117 年開課時程（預轉開課資料、網路開課）是否比照往年','評估狀態須在網路開課前對應到預轉課程','課程異動換老師時的補評估檢核']],
+['各學院・系所',['前導試填與試行的參與意願','系課委會、院課委會的開會月份','系秘書目前如何詢問兼任意願（電話、Email），公版通知要寫什麼']]
+];
+document.getElementById('ask').innerHTML=ask.map(a=>`<div class="${a[2]?'dec':''}"><h3>${esc(a[0])}</h3><ul>${a[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+}
+</script>
+</body>
+</html>
