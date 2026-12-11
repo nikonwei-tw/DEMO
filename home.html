@@ -4,44 +4,67 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Demo 網頁總覽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
 <style>
+  /* ===== 風格設定區：G．文青藝術（換風格只改這裡） ===== */
   :root{
-    --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#656d76;
-    --line:#d8dee4; --accent:#1f6feb; --accent-soft:#ddf4ff;
+    --bg:#F4F1EA; --card:#FBFAF6; --text:#2E2B26; --muted:#8C857A;
+    --line:#D9D3C7; --accent:#2E2B26; --on-accent:#FBFAF6; --soft:#ECE8DF;
+    --warn:#9A4E3A; --warn-bg:#F1E6E0; --radius:0;
+    --font-title:"Noto Serif TC","PMingLiU","新細明體",serif;
+    --font-body:"Noto Serif TC","PMingLiU","新細明體",serif;
+    --font-mono:"Consolas","Courier New",monospace;
   }
+  /* ===================================================== */
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--text)}
-  header{background:#fff;border-bottom:1px solid var(--line);padding:20px 24px}
-  header h1{margin:0;font-size:22px}
-  header .sub{color:var(--muted);font-size:13px;margin-top:4px}
-  header .sub a{color:var(--muted)}
-  main{max-width:1100px;margin:0 auto;padding:20px 24px 48px}
-  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-  .toolbar input{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
-  .toolbar select,.toolbar button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;cursor:pointer}
-  .toolbar button:hover{background:#f3f4f6}
-  .count{color:var(--muted);font-size:13px}
-  .group{margin-bottom:22px}
-  .group h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600;letter-spacing:.3px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit;transition:.15s}
-  .card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(31,111,235,.12)}
-  .card .title{font-weight:600;font-size:15px;line-height:1.4;word-break:break-all}
-  .card .file{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);margin-top:4px;word-break:break-all}
-  .card .meta{font-size:12px;color:var(--muted);margin-top:6px}
-  .msg{padding:16px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
-  .msg.err{border-color:#ffb3b3;background:#fff5f5;color:#b42318}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto;padding:72px 32px 96px}
+  header{margin-bottom:56px}
+  header .eyebrow{font-size:12px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-family:var(--font-mono)}
+  header h1{font-family:var(--font-title);font-weight:600;font-size:34px;letter-spacing:8px;margin:10px 0 14px}
+  header h1::after{content:"";display:block;width:48px;height:1px;background:var(--text);margin-top:18px}
+  header .sub{font-size:13px;color:var(--muted);letter-spacing:1px}
+  header .sub a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+  header .sub a:hover{color:var(--text);border-color:var(--text)}
+
+  .toolbar{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;margin-bottom:48px}
+  .toolbar input,.toolbar select{font-family:var(--font-body);font-size:14px;color:var(--text);background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:var(--radius);padding:6px 2px;outline:none}
+  .toolbar input{flex:1;min-width:220px;letter-spacing:1px}
+  .toolbar input:focus,.toolbar select:focus{border-bottom-color:var(--text)}
+  .toolbar select{cursor:pointer}
+  .toolbar button{font-family:var(--font-body);font-size:13px;letter-spacing:2px;background:transparent;color:var(--text);border:none;border-bottom:1px solid var(--text);padding:6px 0;cursor:pointer}
+  .toolbar button:hover{color:var(--muted);border-color:var(--muted)}
+  .count{font-size:12px;color:var(--muted);letter-spacing:2px;font-family:var(--font-mono)}
+
+  .group{margin-bottom:56px}
+  .group h2{font-family:var(--font-title);font-weight:400;font-size:13px;letter-spacing:4px;color:var(--muted);margin:0 0 4px;padding-bottom:10px;border-bottom:1px solid var(--text)}
+  .row{display:grid;grid-template-columns:48px 1fr auto;gap:16px;align-items:baseline;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;transition:background .2s,padding .2s}
+  .row:hover{background:var(--card);padding-left:12px}
+  .row .no{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:1px}
+  .row .title{font-family:var(--font-title);font-size:17px;letter-spacing:1px;word-break:break-all}
+  .row:hover .title{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+  .row .file{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-top:2px;word-break:break-all}
+  .row .meta{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap}
+  .row .meta::after{content:"  →"}
+
+  .msg{padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);letter-spacing:1px}
+  .msg.err{color:var(--warn);background:var(--warn-bg);padding:20px;border-color:var(--warn)}
+  footer{margin-top:72px;font-size:11px;color:var(--muted);letter-spacing:2px;text-align:center;font-family:var(--font-mono)}
+  @media (max-width:560px){.wrap{padding:48px 20px}.row{grid-template-columns:32px 1fr}.row .meta{display:none}header h1{font-size:26px;letter-spacing:5px}}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-  <h1>Demo 網頁總覽</h1>
+  <div class="eyebrow">Works Index</div>
+  <h1>作品總覽</h1>
   <div class="sub" id="repoInfo">讀取中…</div>
 </header>
 
 <main>
   <div class="toolbar">
-    <input id="q" type="search" placeholder="搜尋檔名或網頁標題…">
+    <input id="q" type="search" placeholder="搜尋檔名或網頁標題">
     <select id="groupBy">
       <option value="prefix">依檔名前綴分組</option>
       <option value="folder">依資料夾分組</option>
@@ -52,6 +75,8 @@
   </div>
   <div id="list"><div class="msg">正在讀取檔案清單…</div></div>
 </main>
+<footer>— 新增 .html 檔後，重新整理即會出現 —</footer>
+</div>
 
 <script>
 /* ===== 設定區 ===== */
@@ -82,7 +107,7 @@ const SELF = decodeURIComponent(location.pathname.split('/').pop() || 'index.htm
 const pagesBase = R.base ?? `https://${R.owner.toLowerCase()}.github.io/${R.repo}/`;
 
 document.getElementById('repoInfo').innerHTML =
-  `來源：<a href="https://github.com/${R.owner}/${R.repo}" target="_blank">${R.owner}/${R.repo}</a>　·　新增 .html 檔後重新整理即會出現`;
+  `<a href="https://github.com/${R.owner}/${R.repo}" target="_blank">${R.owner} / ${R.repo}</a>`;
 
 let files = [];
 
@@ -144,24 +169,23 @@ function render(){
     .filter(f => !q || f.path.toLowerCase().includes(q) || (f.title||'').toLowerCase().includes(q))
     .sort((a,b) => a.path.localeCompare(b.path, 'zh-Hant', { numeric:true }));
 
-  document.getElementById('count').textContent = `共 ${shown.length} 個網頁`;
+  document.getElementById('count').textContent = `${shown.length} WORKS`;
   const box = document.getElementById('list');
   if (!shown.length){ box.innerHTML = '<div class="msg">沒有符合的網頁。</div>'; return; }
 
   const groups = new Map();
   shown.forEach(f => { const k = groupKey(f, mode); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
 
+  let n = 0;
   box.innerHTML = [...groups].map(([k, arr]) => `
     <section class="group">
-      ${k ? `<h2>${esc(k)}（${arr.length}）</h2>` : ''}
-      <div class="grid">
-        ${arr.map(f => `
-          <a class="card" href="${esc(f.path.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener">
-            <div class="title">${esc(f.title || f.path.split('/').pop())}</div>
-            <div class="file">${esc(f.path)}</div>
-            <div class="meta">${fmtSize(f.size)}</div>
-          </a>`).join('')}
-      </div>
+      ${k ? `<h2>${esc(k)}　·　${arr.length}</h2>` : ''}
+      ${arr.map(f => { n++; return `
+        <a class="row" href="${esc(f.path.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener">
+          <span class="no">${String(n).padStart(2,'0')}</span>
+          <span><div class="title">${esc(f.title || f.path.split('/').pop())}</div><div class="file">${esc(f.path)}</div></span>
+          <span class="meta">${fmtSize(f.size)}</span>
+        </a>`; }).join('')}
     </section>`).join('');
 }
 
