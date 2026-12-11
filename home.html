@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo 網頁總覽</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --text:#1f2328; --muted:#656d76;
+    --line:#d8dee4; --accent:#1f6feb; --accent-soft:#ddf4ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:20px 24px}
+  header h1{margin:0;font-size:22px}
+  header .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  header .sub a{color:var(--muted)}
+  main{max-width:1100px;margin:0 auto;padding:20px 24px 48px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolbar input{flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+  .toolbar select,.toolbar button{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;cursor:pointer}
+  .toolbar button:hover{background:#f3f4f6}
+  .count{color:var(--muted);font-size:13px}
+  .group{margin-bottom:22px}
+  .group h2{font-size:14px;color:var(--muted);margin:0 0 8px;font-weight:600;letter-spacing:.3px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:inherit;transition:.15s}
+  .card:hover{border-color:var(--accent);box-shadow:0 2px 8px rgba(31,111,235,.12)}
+  .card .title{font-weight:600;font-size:15px;line-height:1.4;word-break:break-all}
+  .card .file{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);margin-top:4px;word-break:break-all}
+  .card .meta{font-size:12px;color:var(--muted);margin-top:6px}
+  .msg{padding:16px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+  .msg.err{border-color:#ffb3b3;background:#fff5f5;color:#b42318}
+</style>
+</head>
+<body>
+<header>
+  <h1>Demo 網頁總覽</h1>
+  <div class="sub" id="repoInfo">讀取中…</div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="搜尋檔名或網頁標題…">
+    <select id="groupBy">
+      <option value="prefix">依檔名前綴分組</option>
+      <option value="folder">依資料夾分組</option>
+      <option value="none">不分組</option>
+    </select>
+    <button id="reload" title="重新向 GitHub 抓取清單">重新整理</button>
+    <span class="count" id="count"></span>
+  </div>
+  <div id="list"><div class="msg">正在讀取檔案清單…</div></div>
+</main>
+
+<script>
+/* ===== 設定區 ===== */
+// 若網址是 https://帳號.github.io/repo名/ 會自動判斷；以下為抓不到時的預設值
+const FALLBACK_OWNER = 'nikonwei-tw';
+const FALLBACK_REPO  = 'INTERNSHIP';
+// 不想出現在清單中的檔案（本頁會自動排除，不必寫）
+const HIDE = [];
+/* ================== */
+
+const CACHE_KEY = 'demoIndexCache_v1';
+const CACHE_MIN = 5; // 快取分鐘數，避免頻繁打 GitHub API（未登入每小時限 60 次）
+
+function detectRepo(){
+  const host = location.hostname;
+  const m = host.match(/^([^.]+)\.github\.io$/i);
+  if (m){
+    const seg = location.pathname.split('/').filter(Boolean);
+    // 帳號.github.io/repo/...  → repo 為第一段；若無則為 帳號.github.io 這個 repo
+    const repo = seg.length && !seg[0].includes('.') ? seg[0] : `${m[1]}.github.io`;
+    return { owner: m[1], repo, base: seg.length && !seg[0].includes('.') ? `/${seg[0]}/` : '/' };
+  }
+  return { owner: FALLBACK_OWNER, repo: FALLBACK_REPO, base: null };
+}
+
+const R = detectRepo();
+const SELF = decodeURIComponent(location.pathname.split('/').pop() || 'index.html');
+const pagesBase = R.base ?? `https://${R.owner.toLowerCase()}.github.io/${R.repo}/`;
+
+document.getElementById('repoInfo').innerHTML =
+  `來源：<a href="https://github.com/${R.owner}/${R.repo}" target="_blank">${R.owner}/${R.repo}</a>　·　新增 .html 檔後重新整理即會出現`;
+
+let files = [];
+
+async function fetchList(force){
+  if (!force){
+    try{
+      const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+      if (c && Date.now() - c.t < CACHE_MIN*60000) return c.files;
+    }catch(e){}
+  }
+  const url = `https://api.github.com/repos/${R.owner}/${R.repo}/git/trees/HEAD?recursive=1`;
+  const res = await fetch(url, { headers:{ 'Accept':'application/vnd.github+json' }});
+  if (res.status === 403) throw new Error('GitHub API 查詢次數暫時用完（每小時 60 次），請稍後再試。');
+  if (!res.ok) throw new Error(`讀取 GitHub 清單失敗（HTTP ${res.status}）`);
+  const data = await res.json();
+  const list = data.tree
+    .filter(x => x.type === 'blob' && /\.html?$/i.test(x.path))
+    .filter(x => x.path !== SELF && !HIDE.includes(x.path))
+    .map(x => ({ path: x.path, size: x.size, title: null }));
+  try{ sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files: list })); }catch(e){}
+  return list;
+}
+
+// 讀取各網頁的 <title> 當作顯示名稱（同網域讀取，不耗 API 次數）
+async function loadTitles(){
+  await Promise.all(files.map(async f => {
+    if (f.title) return;
+    try{
+      const r = await fetch(pagesBase + f.path.split('/').map(encodeURIComponent).join('/'));
+      if (!r.ok) return;
+      const t = (await r.text()).match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      if (t) f.title = t[1].replace(/\s+/g,' ').trim();
+    }catch(e){}
+  }));
+  try{ sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), files })); }catch(e){}
+  render();
+}
+
+function groupKey(f, mode){
+  if (mode === 'none') return '';
+  if (mode === 'folder'){
+    const i = f.path.lastIndexOf('/');
+    return i < 0 ? '（根目錄）' : f.path.slice(0, i);
+  }
+  const name = f.path.split('/').pop().replace(/\.html?$/i,'');
+  // 去掉結尾版本號（_v5、-v2、-plan1、2 等）後的主要名稱
+  const base = name.replace(/([_-]?(v|plan)?\d+)$/i,'').replace(/[_-](sample|demo)$/i,'');
+  const seg = base.split(/[_]/)[0];
+  return seg || name;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtSize(b){ return b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.max(1, Math.round(b/1024))+' KB'; }
+
+function render(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const mode = document.getElementById('groupBy').value;
+  const shown = files
+    .filter(f => !q || f.path.toLowerCase().includes(q) || (f.title||'').toLowerCase().includes(q))
+    .sort((a,b) => a.path.localeCompare(b.path, 'zh-Hant', { numeric:true }));
+
+  document.getElementById('count').textContent = `共 ${shown.length} 個網頁`;
+  const box = document.getElementById('list');
+  if (!shown.length){ box.innerHTML = '<div class="msg">沒有符合的網頁。</div>'; return; }
+
+  const groups = new Map();
+  shown.forEach(f => { const k = groupKey(f, mode); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); });
+
+  box.innerHTML = [...groups].map(([k, arr]) => `
+    <section class="group">
+      ${k ? `<h2>${esc(k)}（${arr.length}）</h2>` : ''}
+      <div class="grid">
+        ${arr.map(f => `
+          <a class="card" href="${esc(f.path.split('/').map(encodeURIComponent).join('/'))}" target="_blank" rel="noopener">
+            <div class="title">${esc(f.title || f.path.split('/').pop())}</div>
+            <div class="file">${esc(f.path)}</div>
+            <div class="meta">${fmtSize(f.size)}</div>
+          </a>`).join('')}
+      </div>
+    </section>`).join('');
+}
+
+async function init(force){
+  const box = document.getElementById('list');
+  box.innerHTML = '<div class="msg">正在讀取檔案清單…</div>';
+  try{
+    files = await fetchList(force);
+    render();
+    loadTitles();
+  }catch(e){
+    box.innerHTML = `<div class="msg err">${esc(e.message)}</div>`;
+  }
+}
+
+document.getElementById('q').addEventListener('input', render);
+document.getElementById('groupBy').addEventListener('change', render);
+document.getElementById('reload').addEventListener('click', () => init(true));
+init(false);
+</script>
+</body>
+</html>
