@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課程地圖</title>
+<style>
+:root{--bg:#FBF6EC;--card:#FFFDF8;--text:#4A3F35;--muted:#6E6052;--line:#E8DCC6;--accent:#9C5A35;--soft:#F3E8D6;--warn:#B0573D;--warn-bg:#F8E9E0;
+--font-title:"LXGW WenKai TC","標楷體","DFKai-SB","Microsoft JhengHei",serif;--font-body:"Microsoft JhengHei","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--font-body)}
+main{max-width:1280px;margin:auto;padding:36px 24px 48px}
+h1,h2,h3{font-family:var(--font-title);margin:0 0 8px;line-height:1.3}
+h1{font-size:clamp(1.8rem,4vw,2.6rem)}h2{font-size:1.5rem}h3{font-size:1.1rem}
+p{margin:4px 0 10px}.muted{color:var(--muted)}
+header{border-bottom:1.5px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+section{margin-bottom:28px}
+button{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--text);color:#fff;border-color:var(--text)}
+button:focus-visible{outline:3px solid #5F7891;outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bar .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px}
+.t-必修{background:#7A4427;color:#fff}.t-選修{background:#DCE6EF;color:#34506A}.t-專題{background:#F6DFB0;color:#6B4A12}.t-實習{background:#E4DFD8;color:#4A3F35}.t-通識{background:#E4EBD8;color:#3F5A2C}.t-其他{background:var(--soft);color:var(--text)}
+.course{background:var(--bg);border:1px solid #EFE4D2;border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;gap:2px}
+.course b{font-weight:500;font-size:14px}.course small{font-size:12px;color:var(--muted)}
+.course .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+/* credits */
+.credits{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.legend p{display:flex;gap:10px;align-items:baseline}.sw{width:14px;height:14px;border-radius:4px;display:inline-block;flex-shrink:0}
+/* matrix */
+.mx-wrap{overflow-x:auto}
+.mx{display:grid;gap:8px;min-width:900px}
+.mx .mh{background:var(--card);border:1.5px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:auto;border-radius:12px}
+.mx .mh[aria-pressed=true]{background:var(--soft);color:var(--text);border-color:var(--line);border-top-color:var(--c)}
+.mx .mh strong{font-family:var(--font-title);font-size:1.15rem}
+.mx .rl{background:var(--soft);border-radius:12px;padding:12px}
+.mx .rl strong{font-family:var(--font-title);font-size:1.05rem;display:block}
+.mx .cell{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;transition:opacity .2s}
+.mx .cell.dim,.mx .mh.dim{opacity:.3}
+.mx .rl.career{background:#E9E1F0}.mx .cell.career{background:#F6F2F8}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid #D9C8AC}
+.cats{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.cat{font-size:13px;padding:4px 12px;border-radius:999px;background:var(--soft)}.cat.none{background:var(--warn-bg);color:var(--warn)}
+/* nodes view */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mcard{text-align:left;border-top:6px solid var(--c);border-radius:15px;display:flex;flex-direction:column;gap:6px;padding:16px;min-height:auto}
+.mcard[aria-pressed=true]{background:var(--soft);color:var(--text);border-color:var(--line);border-top-color:var(--c)}
+.mcard strong{font-family:var(--font-title);font-size:1.15rem}
+/* 學習路徑（v1.9 水平時間軸）：同一條進度軌道，圓點壓在軌道上，卡片掛在下方，最後接「終點」 */
+.track{position:relative;display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px;margin:14px 0 6px}
+.track::before{content:"";position:absolute;left:calc(100% / var(--n,4) / 2);right:0;top:21px;height:6px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 35%,#fff),var(--c))}
+.track .m{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.track .m b{width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:18px;box-shadow:0 0 0 5px var(--card);z-index:1}
+.track .m span{font-weight:700;color:var(--c)}
+.steps{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:14px}
+.step{position:relative;margin-bottom:0;background:#FCF7ED;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.step .stage-m{display:none;font-weight:700;color:var(--c)}
+.mcr{font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#FFFDF8);border-radius:999px;padding:2px 12px;display:inline-block}
+.outcome.end{position:relative;margin-top:16px;padding-left:74px}
+.outcome.end .flag{position:absolute;left:16px;top:14px;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+
+.step .list{display:grid;gap:6px;margin-top:8px}
+.outcome{border-top:0;background:#F4EADB;padding:14px 16px;border-radius:10px;margin:14px 0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft)}
+footer{border-top:1.5px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
+@media(max-width:700px){.track{display:none}.steps{grid-template-columns:1fr}.step .stage-m{display:block}}
+
+/* 修業全貌（v2.0） */
+.ov-sum{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.ov-sum span{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:5px 14px}.ov-sum b{font-size:1.1rem}
+.ov-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 12px}
+.ov-legend i{display:inline-block;width:26px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.ov-wrap{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.ov-grid{display:grid;grid-template-columns:100px 190px minmax(0,1fr) 300px}
+.ov-grid>.h{background:var(--soft);font-weight:700;font-size:13px;padding:8px 12px;border-bottom:1.5px solid var(--line)}
+.ov-row{display:contents}.ov-row>div{padding:10px 12px;border-bottom:1px solid #EFE4D2}
+.ov-row.alt>div{background:#FAF4E8}.ov-row.y>div{border-top:2px solid var(--line)}
+.ov-lab{font-family:var(--font-title);font-weight:700;font-size:1.1rem;display:flex;flex-direction:column;justify-content:center}
+.ov-lab small{font-family:var(--font-body);font-weight:400;font-size:12px;color:var(--muted);line-height:1.4}
+.ov-ge{display:flex;flex-direction:column;gap:4px}.ov-ge span{font-size:12.5px;background:#EFE9DF;border-radius:6px;padding:2px 8px;color:#5E5244}
+.ov-reqs{display:flex;flex-wrap:wrap;gap:12px 14px;align-content:flex-start}
+.ov-els{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.ov-box{position:relative;z-index:2;width:136px;min-height:58px;background:#fff;border:2.5px solid #7A4427;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;cursor:default;transition:opacity .15s,box-shadow .15s}
+.ov-box b{font-weight:600;font-size:14px;line-height:1.3}.ov-box small{font-size:12px;color:var(--muted)}.ov-box.proj{background:#FBEFD6}
+.ov-el{position:relative;z-index:2;font-size:12.5px;background:#fff;border:1.5px dashed #B9AC9A;border-radius:8px;padding:3px 8px;transition:opacity .15s,box-shadow .15s}
+.ov-el.intern{border-style:solid;background:#EFEAE3}
+.ov-dots i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-left:3px}
+.ov-nb{position:absolute;top:-9px;right:-7px;min-width:20px;height:20px;border-radius:10px;background:var(--mc);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #fff}
+.ov-wrap.fm .ov-box,.ov-wrap.fm .ov-el{opacity:.25}.ov-wrap.fm .on{opacity:1;box-shadow:0 0 0 3px var(--mc)}.ov-wrap.fm .ov-el.on{border-color:var(--mc);border-style:solid;font-weight:700}
+.ov-wrap.fh .ov-box,.ov-wrap.fh .ov-el{opacity:.3}.ov-wrap.fh .hl{opacity:1}.ov-wrap.fh .hl.me{box-shadow:0 0 0 3px var(--accent)}
+.ov-wrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ov-wrap svg path{fill:none;stroke:#B89A7E;stroke-width:1.6;opacity:0;transition:opacity .15s}
+.ov-wrap.showall svg path{opacity:.45}.ov-wrap svg path.hl{opacity:.95;stroke:var(--accent);stroke-width:2.4}
+.ov-note{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:12px}
+@media(max-width:900px){.ov-grid{grid-template-columns:60px minmax(0,1fr)}.ov-grid>.h:nth-child(2),.ov-grid>.h:nth-child(4){display:none}.ov-row>.ov-ge,.ov-row>.ov-els{grid-column:2}.ov-row>.ov-reqs{grid-column:2}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const DATA = {"meta":{"dept":"資訊工程學系","year":"115 學年度入學（模擬示範）","title":"資訊工程學系課程地圖（模擬示範）","intro":"以 115 學年度課程規劃表為基礎的模擬示範：四個選修模組，必修當基礎，選修構成路徑，最後延伸到職涯。","note":"本頁為模擬示範資料，模組組合、能力、成果與職涯方向僅供工作坊參考；實際開課與學分採計以應修科目表及修業規則為準。","grad":128,"alloc":{"ge":32,"major":67,"cross":29},"allocLabels":{"ge":"全人教育","major":"院系必修","cross":"選修"},"modMin":8,"modMax":10,"careerLabel":"延伸職涯","catTitle":"","allocDesc":{"ge":"依校定架構修習。","major":"資工系院系必修 67 學分，對應專業認證（IEET A1）的核心課程。","cross":"選修 29 學分，可修本系專業選修或跨域課程；選修模組是建議的組合。"},"split":{"reqLabel":"專業必修","reqDesc":"全系學生都要修的課程。","restLabel":"專業選修","restDesc":"學生可依興趣選擇；選修模組是建議的組合。"},"curLabel":"115 課程規劃表","cmp":{"on":true,"label":"116 討論版","ge":32,"major":64,"cross":32,"note":"若依 116 討論版收斂到 32／64／32，必修需減 3 學分；資工系有專業認證需求，是否適用例外待確認。"},"reqCredits":67,"reqList":["微積分（一）（3）","程式設計(一)（3）","微積分（二）（3）","計算機概論（3）","程式設計(二)（3）","離散數學(一)（3）","數位邏輯設計（3）","人工智慧概論（3）","資料結構（3）","演算法（3）","程式設計(三)（3）","線性代數（3）","組合語言（3）","數位系統導論（3）","數位系統實作（2）","作業系統（3）","工程數學（3）","計算機組織（3）","機率與統計（3）","網路概論（3）","資料庫系統概論（3）","微處理機系統（2）","專題(一)（1）","專題(二)（2）"]},"nodes":[{"id":"slggb7z","name":"① 基礎入門","sub":"必修為主","count":false},{"id":"ncipb0a","name":"② 探索與方法","sub":"選修","count":true},{"id":"hscv9kx","name":"③ 深化實作","sub":"選修","count":true},{"id":"dzgrllr","name":"④ 綜整成果","sub":"專題・實作・實習","count":true}],"modules":[{"id":"gz30bmw","name":"人工智慧與資料科學","want":"我想讓電腦從資料中學習","color":"#A8653F","ability":"能選擇合適的模型處理資料，並說明結果的可信度。","output":"一個 AI 應用原型與實驗報告","career":{"dirs":"AI 工程師、資料科學家、機器學習研究","tasks":["模型訓練","資料分析","資料視覺化"],"ext":"延伸：統計、商管資料分析；升學研究所"}},{"id":"zvxfcbp","name":"資訊安全","want":"我想保護系統與資料","color":"#5E7A4E","ability":"能分析常見攻擊手法，並用密碼學與網路設定加以防護。","output":"一份系統弱點分析與防護報告","career":{"dirs":"資安工程師、網路管理、資安顧問","tasks":["弱點分析","加解密實作","網路設定"],"ext":"延伸：資安相關專業證照"}},{"id":"3k0m9jb","name":"遊戲與 XR 互動","want":"我想做出好玩又好用的互動體驗","color":"#5F7891","ability":"能用 3D 繪圖與互動設計，完成一個可操作的互動作品。","output":"一個 XR 或遊戲互動作品","career":{"dirs":"遊戲程式設計、XR 開發、UI/UX 工程","tasks":["3D 繪圖","互動設計","引擎開發"],"ext":"延伸：數位媒體、設計"}},{"id":"p124ztt","name":"系統與物聯網","want":"我想讓硬體和軟體一起動起來","color":"#7A4E3E","ability":"能整合感測器、系統程式與網路通訊，完成一套物聯網系統。","output":"一套可運作的物聯網或機器人系統","career":{"dirs":"韌體／嵌入式工程師、IoT 系統整合、系統工程師","tasks":["感測器整合","系統程式","網路通訊"],"ext":"延伸：產業實習（9 學分，另計）"}}],"cells":{"gz30bmw":{"slggb7z":["f37aykd","xmr8akz"],"ncipb0a":["ofe23iv","8qzsapo"],"hscv9kx":["busnh1x","0okigfx"],"dzgrllr":["gvwn0xd","9z76grp"]},"zvxfcbp":{"slggb7z":["0fm38e7","lcgjbd5"],"ncipb0a":["vz074ry","qepfrni"],"hscv9kx":["o7ra84r","p83div5"],"dzgrllr":["guenf87","9z76grp"]},"3k0m9jb":{"slggb7z":["4mu4onf","m8d8lww"],"ncipb0a":["jeitv76","owlic6k"],"hscv9kx":["bftw9gv"],"dzgrllr":["8ywjiw0","9z76grp"]},"p124ztt":{"slggb7z":["nm9j9xb","pnb3ckg","biosudu"],"ncipb0a":["60i2h53","4h0nvr5"],"hscv9kx":["d13bzl2","xck3sa6"],"dzgrllr":["6ep4tlt","15tf271"]}},"courses":{"yyw8v98":{"id":"yyw8v98","name":"微積分（一）","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"02391","pre":[]},"zq9jx76":{"id":"zq9jx76","name":"程式設計(一)","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"18630","pre":[]},"f37aykd":{"id":"f37aykd","name":"人工智慧概論","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"04784","pre":[]},"p74633v":{"id":"p74633v","name":"微積分（二）","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"02392","pre":["yyw8v98"]},"yis5qg6":{"id":"yis5qg6","name":"計算機概論","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"01863","pre":[]},"lbvfuk9":{"id":"lbvfuk9","name":"程式設計(二)","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"02492","pre":["zq9jx76"]},"97rvgcn":{"id":"97rvgcn","name":"資料結構","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"04619","pre":["lbvfuk9"]},"jp3j17p":{"id":"jp3j17p","name":"演算法","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"02800","pre":["97rvgcn","lcgjbd5"]},"xmr8akz":{"id":"xmr8akz","name":"機率與統計","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"3","cat":"","code":"06123","pre":[]},"0fm38e7":{"id":"0fm38e7","name":"網路概論","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"3","cat":"","code":"08029","pre":[]},"lcgjbd5":{"id":"lcgjbd5","name":"離散數學(一)","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"06122","pre":[]},"nm9j9xb":{"id":"nm9j9xb","name":"數位邏輯設計","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"1","cat":"","code":"33160","pre":[]},"4mu4onf":{"id":"4mu4onf","name":"程式設計(三)","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"03001","pre":["lbvfuk9"]},"m8d8lww":{"id":"m8d8lww","name":"線性代數","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"02736","pre":[]},"nuvkcuw":{"id":"nuvkcuw","name":"組合語言","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"33956","pre":[]},"hornhp7":{"id":"hornhp7","name":"數位系統導論","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"02229","pre":["nm9j9xb"]},"9k95egu":{"id":"9k95egu","name":"數位系統實作","s1":0,"s2":2,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"33159","pre":["hornhp7"]},"biosudu":{"id":"biosudu","name":"作業系統","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"02766","pre":[]},"oonkprl":{"id":"oonkprl","name":"工程數學","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"01558","pre":["p74633v"]},"pnb3ckg":{"id":"pnb3ckg","name":"計算機組織","s1":0,"s2":3,"cr":0,"type":"必修","kind":"","year":"2","cat":"","code":"01083","pre":["hornhp7"]},"vbcnvwn":{"id":"vbcnvwn","name":"資料庫系統概論","s1":3,"s2":0,"cr":0,"type":"必修","kind":"","year":"3","cat":"","code":"01862","pre":["97rvgcn"]},"rwv8ldj":{"id":"rwv8ldj","name":"微處理機系統","s1":2,"s2":0,"cr":0,"type":"必修","kind":"","year":"3","cat":"","code":"23014","pre":["pnb3ckg"]},"svyig8b":{"id":"svyig8b","name":"專題(一)","s1":0,"s2":1,"cr":0,"type":"必修","kind":"專題","year":"3","cat":"","code":"09029","pre":[]},"9z76grp":{"id":"9z76grp","name":"專題(二)","s1":2,"s2":0,"cr":0,"type":"必修","kind":"專題","year":"4","cat":"","code":"09374","pre":["svyig8b"]},"jeitv76":{"id":"jeitv76","name":"3D程式設計","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"2","cat":"","code":"16560","pre":[]},"bftw9gv":{"id":"bftw9gv","name":"Unity 3D虛擬實境應用","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"2","cat":"","code":"37981","pre":[]},"bp7gcsn":{"id":"bp7gcsn","name":"綜觀程式競賽","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"2","cat":"","code":"32289","pre":[]},"d13bzl2":{"id":"d13bzl2","name":"智慧物聯網實務","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"37034","pre":[]},"qepfrni":{"id":"qepfrni","name":"形式語言","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"04050","pre":[]},"vz074ry":{"id":"vz074ry","name":"密碼學導論","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"14359","pre":[]},"owlic6k":{"id":"owlic6k","name":"電腦圖學","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"17425","pre":[]},"ofe23iv":{"id":"ofe23iv","name":"深度學習","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"31358","pre":["f37aykd"]},"busnh1x":{"id":"busnh1x","name":"強化學習","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"37990","pre":[]},"8ywjiw0":{"id":"8ywjiw0","name":"人機互動導論","s1":3,"s2":0,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"36574","pre":[]},"clhmtde":{"id":"clhmtde","name":"遠距醫療健康服務","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"1","cat":"","code":"18916","pre":[]},"p83div5":{"id":"p83div5","name":"Linux作業系統概論","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"1","cat":"","code":"14766","pre":[]},"60i2h53":{"id":"60i2h53","name":"系統程式","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"2","cat":"","code":"01586","pre":[]},"eit4p8c":{"id":"eit4p8c","name":"增進程式競賽解題設計","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"2","cat":"","code":"32290","pre":[]},"4h0nvr5":{"id":"4h0nvr5","name":"進階Java程式設計","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"2","cat":"","code":"32492","pre":[]},"8qzsapo":{"id":"8qzsapo","name":"網頁互動資料視覺化","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"38103","pre":[]},"0okigfx":{"id":"0okigfx","name":"組合最佳化於智慧系統之應用","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"38101","pre":[]},"guenf87":{"id":"guenf87","name":"網路通訊與管理","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"09669","pre":["0fm38e7"]},"xck3sa6":{"id":"xck3sa6","name":"寬頻無線網路","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"16714","pre":[]},"kd8f021":{"id":"kd8f021","name":"計算思維與應用簡介","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"35934","pre":[]},"6ep4tlt":{"id":"6ep4tlt","name":"智能機器人學與應用","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"24316","pre":[]},"o7ra84r":{"id":"o7ra84r","name":"應用密碼學導論","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"36453","pre":["vz074ry"]},"gvwn0xd":{"id":"gvwn0xd","name":"生成式AI","s1":0,"s2":3,"cr":0,"type":"選修","kind":"","year":"3","cat":"","code":"37365","pre":["ofe23iv"]},"15tf271":{"id":"15tf271","name":"資訊工程產業實習","s1":0,"s2":9,"cr":0,"type":"選修","kind":"實習","year":"4","cat":"","code":"24153","pre":[]}},"categories":[],"geplan":{"source":"116 學年度全人教育課程架構（115.12.10 校長手稿修訂版）（已修改）","cats":[{"id":"dk1twb6","name":"核心課程","courses":[{"id":"w1mwpb0","name":"大學入門","cr":2,"sem":[2,0,0,0,0,0,0,0],"note":"學期為建議"},{"id":"0qto3t1","name":"專業倫理","cr":2,"sem":[0,0,0,0,0,0,2,0],"note":"學期為建議"},{"id":"4ovg1xz","name":"專業服務與社會關懷","cr":2,"sem":[0,0,0,2,0,0,0,0],"note":"大二下"},{"id":"dx9ie53","name":"人生哲學（真善美聖人生）","cr":4,"sem":[0,0,0,0,2,2,0,0],"note":"學期為建議"}]},{"id":"87erfip","name":"基本能力課程","courses":[{"id":"zzvau38","name":"國文","cr":4,"sem":[2,2,0,0,0,0,0,0],"note":"大一"},{"id":"nuqwobn","name":"學術專業英文","cr":4,"sem":[2,2,0,0,0,0,0,0],"note":"大一"},{"id":"1ng40p4","name":"主題英文或第二外語","cr":2,"sem":[0,0,2,0,0,0,0,0],"note":"大二，上下學期為建議"}]},{"id":"13n5eqm","name":"通識涵養課程","courses":[{"id":"axz99hn","name":"人文與藝術","cr":2,"sem":[0,0,2,0,0,0,0,0],"note":""},{"id":"u6v73pz","name":"自然科技與AI","cr":2,"sem":[0,0,0,0,0,0,0,0],"note":""},{"id":"e9np7l0","name":"社會與文化","cr":2,"sem":[0,0,0,0,0,0,0,0],"note":""},{"id":"k087qbc","name":"永續素養","cr":2,"sem":[0,0,0,0,0,0,0,0],"note":""}]},{"id":"06ufcbr","name":"體育與健康促進","courses":[{"id":"oi5ra2v","name":"體育健康與運動專項","cr":4,"sem":[2,2,0,0,0,0,0,0],"note":"大一，每學期學分為建議"}]}]}};
+const MODE = "both";
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C = id => DATA.courses[id] || {name:'（已刪除的課程）'};
+const tot = c => (Number(c.s1)||0) + (Number(c.s2)||0) || Number(c.cr) || 0;
+const tagOf = c => c.kind || c.type || '其他';
+const tagCls = t => ['必修','選修','專題','實習','通識'].includes(t) ? 't-' + t : 't-其他';
+const label = c => (Number(c.s1) && Number(c.s2)) ? c.name + '（' + c.s1 + '/' + c.s2 + '）' : c.name + '（' + tot(c) + '）';
+// 必修（不論是否標為專題）、實習、通識都不計入選修模組學分
+const counts = c => c.type !== '必修' && c.kind !== '實習' && c.type !== '通識';
+const pills = c => '<span class="pill ' + tagCls(c.type || '其他') + '">' + esc(c.type || '其他') + '</span>' + (c.kind ? '<span class="pill ' + tagCls(c.kind) + '">' + esc(c.kind) + '</span>' : '');
+function nodeMin(m, nd){ const cr = ((DATA.cells[m.id]||{})[nd.id]||[]).map(C).filter(counts).map(tot); return cr.length ? Math.min.apply(null, cr) : 0; }
+function modCredits(m){ return DATA.nodes.reduce((n, nd) => n + (nd.count ? nodeMin(m, nd) : 0), 0); }
+function courseHtml(id){ const c = C(id); const t = tagOf(c);
+  const meta = [ (Number(c.s1)&&Number(c.s2)) ? '學年・' + tot(c) + ' 學分' : tot(c) + ' 學分', c.cat, c.year ? c.year + ' 年級' : '', c.sem ].filter(Boolean).join('・');
+  return '<div class="course"><b>' + esc(label(c)) + '</b><span class="row">' + pills(c) + '<small>' + esc(meta) + '</small></span></div>'; }
+let dsel = 'major', dmode = 'cur';
+function allocItems(){
+  const M = DATA.meta, cmp = dmode === 'cmp' && M.cmp && M.cmp.on, a = cmp ? M.cmp : M.alloc, L = M.allocLabels, D = M.allocDesc || {};
+  const inner = [
+    { key:'ge', label:L.ge, cr:Number(a.ge)||0, fill:'#E8DCC6', tc:'#4A3F35', desc:D.ge },
+    { key:'major', label:L.major, cr:Number(a.major)||0, fill:'#9C5A35', tc:'#FFFFFF', desc:D.major },
+    { key:'cross', label:L.cross, cr:Number(a.cross)||0, fill:'#5F7891', tc:'#FFFFFF', desc:D.cross } ];
+  let outer = [];
+  const sp = M.split || {}, req = Number(M.reqCredits) || 0;
+  if (!cmp && req > 0 && req < inner[1].cr) outer = [
+    { key:'req', parent:'major', label:sp.reqLabel || '專業必修', cr:req, fill:'#7A4427', desc:sp.reqDesc, chips:M.reqList || [] },
+    { key:'rest', parent:'major', label:sp.restLabel || '專業選修', cr:inner[1].cr - req, fill:'#D9A27E', desc:sp.restDesc, chips:DATA.modules.map(m => '選修模組：' + m.name) } ];
+  return { inner, outer, cmp };
+}
+function donut(){
+  const g = DATA.meta.grad || 128, U = 360 / g, cx = 150, cy = 150;
+  const { inner, outer, cmp } = allocItems();
+  const pt = (r, d) => { const t = d * Math.PI / 180; return [(cx + r * Math.sin(t)).toFixed(1), (cy - r * Math.cos(t)).toFixed(1)]; };
+  const arc = (r0, r1, a0, a1) => { a0 += .5; a1 -= .5; if (a1 <= a0) return ''; const L = (a1 - a0) > 180 ? 1 : 0, p = pt(r1,a0), q = pt(r1,a1), s = pt(r0,a1), u = pt(r0,a0);
+    return 'M ' + p.join(' ') + ' A ' + r1 + ' ' + r1 + ' 0 ' + L + ' 1 ' + q.join(' ') + ' L ' + s.join(' ') + ' A ' + r0 + ' ' + r0 + ' 0 ' + L + ' 0 ' + u.join(' ') + ' Z'; };
+  const lit = it => it.key === dsel || it.parent === dsel || (dsel === 'req' || dsel === 'rest') && it.key === 'major';
+  let ang = 0, svg = '', majorStart = 0;
+  inner.forEach(it => { it.a0 = ang; ang += it.cr * U; it.a1 = ang; if (it.key === 'major') majorStart = it.a0;
+    svg += '<path d="' + arc(78, 126, it.a0, it.a1) + '" fill="' + it.fill + '" opacity="' + (lit(it) ? 1 : .4) + '" data-dsel="' + it.key + '" style="cursor:pointer"></path>'; });
+  let oa = majorStart; outer.forEach(it => { it.a0 = oa; oa += it.cr * U; it.a1 = oa;
+    svg += '<path d="' + arc(130, 142, it.a0, it.a1) + '" fill="' + it.fill + '" opacity="' + (lit(it) ? 1 : .4) + '" data-dsel="' + it.key + '" style="cursor:pointer"></path>'; });
+  const mj = inner[1], over = mj.a1 - 270;
+  if (over > 0.5) svg += '<path d="' + arc(146, 154, 270 - .5, mj.a1 + .5) + '" fill="#B0573D"></path>';
+  [0, 90, 180, 270].forEach(d => { const p = pt(118, d), q = pt(158, d); svg += '<line pointer-events="none" x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="#4A3F35" stroke-width="2" stroke-dasharray="3 4"></line>'; });
+  inner.forEach(it => { if (it.cr < g * .12) return; const m = (it.a0 + it.a1) / 2, p = pt(102, m), st = ' fill="#4A3F35" stroke="#FFFDF8" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round"';
+    svg += '<text pointer-events="none" x="' + p[0] + '" y="' + (p[1] - 3) + '" text-anchor="middle" font-size="13" font-weight="700"' + st + '>' + esc(it.label) + '</text><text pointer-events="none" x="' + p[0] + '" y="' + (Number(p[1]) + 13) + '" text-anchor="middle" font-size="12"' + st + '>' + it.cr + ' 學分</text>'; });
+  svg += '<text pointer-events="none" x="150" y="150" text-anchor="middle" font-size="38" font-weight="700" fill="#4A3F35">' + g + '</text><text pointer-events="none" x="150" y="172" text-anchor="middle" font-size="13" fill="#6E6052">畢業學分</text>';
+  const all = inner.concat(outer), cur = all.find(i => i.key === dsel) || inner[1];
+  const sum = inner.reduce((n, i) => n + i.cr, 0);
+  let h = '';
+  if (DATA.meta.cmp && DATA.meta.cmp.on) h += '<div class="bar"><button data-dmode="cur" aria-pressed="' + (dmode === 'cur') + '">' + esc(DATA.meta.curLabel || '新配置') + '</button><button data-dmode="cmp" aria-pressed="' + (dmode === 'cmp') + '">' + esc(DATA.meta.cmp.label || '原配置') + '</button></div>';
+  h += '<div class="credits"><svg width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="畢業學分 ' + g + '：' + inner.map(i => i.label + ' ' + i.cr).join('、') + '">' + svg + '</svg>';
+  h += '<div style="flex:1;min-width:280px;display:flex;flex-direction:column;gap:12px"><div class="bar" style="margin:0">' + all.map(i => '<button data-dsel="' + i.key + '" aria-pressed="' + (i.key === cur.key) + '" style="display:flex;gap:8px;align-items:center"><span class="sw" style="background:' + i.fill + '"></span>' + esc(i.label) + ' ' + i.cr + '</button>').join('') + '</div>';
+  h += '<div class="card" style="padding:16px 18px"><h3 style="margin:0">' + esc(cur.label) + '　<span style="color:var(--accent)">' + cur.cr + ' 學分</span> <small class="muted">占 ' + Math.round(cur.cr / g * 100) + '%</small></h3>' + (cur.desc ? '<p>' + esc(cur.desc) + '</p>' : '') + ((cur.chips || []).length ? '<div class="chips">' + cur.chips.map(c => '<span class="chip">' + esc(c) + '</span>').join('') + '</div>' : '') + '</div>';
+  h += '<p class="muted" style="margin:0">虛線是四分之一的刻度' + (over > 0.5 ? '；紅色是' + esc(mj.label) + '超過一半的部分（' + Math.round(over / U) + ' 學分）' : '') + '。' + (sum !== g ? '三區合計 ' + sum + '，與畢業學分不同。' : '') + '</p>';
+  if (cmp && DATA.meta.cmp.note) h += '<p class="muted" style="margin:0">' + esc(DATA.meta.cmp.note) + '</p>';
+  if (DATA.meta.modMin) h += '<p class="muted" style="margin:0">每個選修模組建議 ' + DATA.meta.modMin + '–' + DATA.meta.modMax + ' 學分：每個節點至少修一門即達標；必修與實習不計入模組學分。</p>';
+  return h + '</div></div>';
+}
+function catStrip(mods){
+  if (!DATA.categories || !DATA.categories.length) return '';
+  return '<div class="cats"><b>' + esc(DATA.meta.catTitle || '分類') + '</b>' + DATA.categories.map(k => {
+    const by = mods.filter(m => DATA.nodes.some(nd => nd.count && ((DATA.cells[m.id]||{})[nd.id]||[]).some(id => C(id).cat === k.name && counts(C(id))))).map(m => m.name);
+    return by.length ? '<span class="cat">' + esc(k.name) + (k.min ? ' ' + k.min : '') + '｜' + esc(by.join('、')) + '</span>' : '<span class="cat none">' + esc(k.name) + (k.min ? ' ' + k.min : '') + '｜沒有模組涵蓋</span>'; }).join('') + '</div>';
+}
+let sel = -1, view = MODE === 'both' ? 'matrix' : MODE, tab = 'path', pick = 0;
+function matrixView(){
+  const M = DATA.modules, cols = '150px repeat(' + M.length + ',minmax(0,1fr))';
+  const dim = i => sel !== -1 && sel !== i ? ' dim' : '';
+  let h = '<div class="bar"><button data-sel="-1" aria-pressed="' + (sel === -1) + '">看全部模組</button>' + M.map((m, i) => '<button data-sel="' + i + '" aria-pressed="' + (sel === i) + '"><span class="dot" style="background:' + esc(m.color) + '"></span>' + esc(m.name) + '</button>').join('') + '</div>' + catStrip(M) + '<div class="mx-wrap"><div class="mx" style="grid-template-columns:' + cols + '"><div class="muted" style="align-self:end;font-size:13px">節點 ＼ 模組</div>';
+  M.forEach((m, i) => { const cr = modCredits(m), bad = DATA.meta.modMin && (cr < DATA.meta.modMin || cr > DATA.meta.modMax);
+    h += '<button class="mh' + dim(i) + '" style="--c:' + esc(m.color) + '" data-sel="' + i + '" aria-pressed="' + (sel === i) + '"><strong>' + esc(m.name) + '</strong>' + (m.want ? '<span class="muted" style="font-size:13px">' + esc(m.want) + '</span>' : '') + '<span style="font-size:13px;font-weight:700;color:' + (bad ? 'var(--warn)' : esc(m.color)) + '">選修模組最低 ' + cr + ' 學分</span></button>'; });
+  DATA.nodes.forEach(nd => { h += '<div class="rl"><strong>' + esc(nd.name) + '</strong><span class="muted" style="font-size:12px">' + esc(nd.sub || '') + '</span></div>';
+    M.forEach((m, i) => { const ids = (DATA.cells[m.id]||{})[nd.id]||[]; h += '<div class="cell' + dim(i) + '">' + ids.map(courseHtml).join('') + '</div>'; }); });
+  h += '<div class="rl career"><strong>' + esc(DATA.meta.careerLabel || '延伸職涯') + '</strong><span class="muted" style="font-size:12px">未來方向</span></div>';
+  M.forEach((m, i) => { const cr = m.career || {}; h += '<div class="cell career' + dim(i) + '">' + (m.ability ? '<div><b>' + esc(m.ability) + '</b></div>' : '') + (m.output ? '<div class="muted">成果：' + esc(m.output) + '</div>' : '') + (cr.dirs ? '<div>' + esc(cr.dirs) + '</div>' : '') + ((cr.tasks||[]).length ? '<div class="chips">' + cr.tasks.map(t => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' : '') + (cr.ext ? '<div class="muted" style="font-size:13px">' + esc(cr.ext) + '</div>' : '') + '</div>'; });
+  return h + '</div></div>';
+}
+function nodesView(){
+  const M = DATA.modules, m = M[pick] || M[0]; if (!m) return '<p>尚未設定模組。</p>';
+  let h = '<div class="cards">' + M.map((x, i) => '<button class="mcard card" style="--c:' + esc(x.color) + '" data-pick="' + i + '" aria-pressed="' + (i === pick) + '"><strong>' + esc(x.name) + '</strong>' + (x.want ? '<span>' + esc(x.want) + '</span>' : '') + '<span class="pill t-其他">選修模組最低 ' + modCredits(x) + ' 學分</span>' + (x.ability ? '<small class="muted">' + esc(x.ability) + '</small>' : '') + '</button>').join('') + '</div>';
+  const tabs = [['path','學習路徑'], ['list','課程清單']]; if (DATA.categories && DATA.categories.length) tabs.splice(1, 0, ['cat', (DATA.meta.catTitle || '分類') + '對照']);
+  h += '<div class="bar" style="margin-top:16px">' + tabs.map(t => '<button data-tab="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>').join('') + '</div><div class="card">';
+  const ids = nd => (DATA.cells[m.id]||{})[nd.id]||[];
+  if (tab === 'path') {
+    const cr = m.career || {}, N = DATA.nodes.length;
+    h += '<h2>' + esc(m.name) + '</h2>' + (m.want ? '<p>' + esc(m.want) + '</p>' : '') + '<p><span class="mcr">選修模組最低 ' + modCredits(m) + ' 學分</span></p>' +
+      '<div style="--c:' + esc(m.color) + ';--n:' + N + '"><div class="track" aria-hidden="true">' + DATA.nodes.map((nd, i) => '<div class="m"><b>' + (i + 1) + '</b><span>' + esc(nd.name.replace(/^[①②③④⑤⑥⑦⑧⑨\d]+\s*/, '')) + '</span></div>').join('') + '</div>' +
+      '<div class="steps">' + DATA.nodes.map(nd => '<section class="step"><p class="stage-m">' + esc(nd.name) + '</p><small class="muted">' + esc(nd.sub || '') + '</small><div class="list">' + (ids(nd).map(courseHtml).join('') || '<small class="muted">（尚未安排課程）</small>') + '</div></section>').join('') + '</div>' +
+      '<div class="outcome end"><span class="flag">終點</span><h3>' + esc(DATA.meta.careerLabel || '延伸職涯') + '</h3>' + (m.ability ? '<p><b>' + esc(m.ability) + '</b></p>' : '') + (m.output ? '<p>可檢視的成果・' + esc(m.output) + '</p>' : '') + (cr.dirs ? '<p>未來方向・' + esc(cr.dirs) + '</p>' : '') + ((cr.tasks||[]).length ? '<div class="chips">' + cr.tasks.map(t => '<span class="chip">' + esc(t) + '</span>').join('') + '</div>' : '') + (cr.ext ? '<p class="muted">' + esc(cr.ext) + '</p>' : '') + '</div></div>';
+  } else if (tab === 'cat') {
+    h += '<h2>' + esc(DATA.meta.catTitle || '分類') + '與「' + esc(m.name) + '」</h2><table><thead><tr><th>' + esc(DATA.meta.catTitle || '分類') + '</th><th>最低學分</th><th>本模組取用課程</th></tr></thead><tbody>' +
+      DATA.categories.map(k => { const list = []; DATA.nodes.forEach(nd => ids(nd).forEach(id => { if (C(id).cat === k.name) list.push(label(C(id))); })); return '<tr><td>' + esc(k.name) + '</td><td>' + (k.min || '—') + '</td><td>' + (esc(list.join('、')) || '—') + '</td></tr>'; }).join('') + '</tbody></table>';
+  } else {
+    h += '<h2>' + esc(m.name) + '・課程清單</h2><table><thead><tr><th>節點</th><th>課程</th><th>選別</th><th>學分</th><th>' + esc(DATA.meta.catTitle || '分類') + '</th><th>計入模組</th></tr></thead><tbody>';
+    DATA.nodes.forEach(nd => ids(nd).forEach(id => { const c = C(id); h += '<tr><td>' + esc(nd.name) + '</td><td>' + esc(label(c)) + '</td><td>' + pills(c) + '</td><td>' + tot(c) + '</td><td>' + esc(c.cat || '—') + '</td><td>' + (nd.count && counts(c) ? '是' : '否') + '</td></tr>'; }));
+    h += '</tbody></table><p class="muted" style="font-size:13px">選修模組最低 ' + modCredits(m) + ' 學分：每個計入的節點至少修一門即達標。必修、實習與不計學分的節點不計入。</p>';
+  }
+  return h + '</div>';
+}
+
+/* ---------- 修業全貌 ---------- */
+const OV_SEM = ['一上','一下','二上','二下','三上','三下','四上','四下'];
+let ovm = -1;
+function ovPlace(){ const p = {}; DATA.modules.forEach((m, mi) => DATA.nodes.forEach((nd, ni) => ((DATA.cells[m.id] || {})[nd.id] || []).forEach(id => (p[id] = p[id] || []).push([mi, ni])))); return p; }
+// 每門課在哪些學期出現：開課年級＋上／下學期學分；學年課上下都出現
+function ovSlots(c){ const y = Number(c.year); if (!(y >= 1 && y <= 4)) return []; const r = []; if (Number(c.s1)) r.push({ i:(y - 1) * 2, cr:Number(c.s1) }); if (Number(c.s2)) r.push({ i:(y - 1) * 2 + 1, cr:Number(c.s2) }); if (!r.length && Number(c.cr)) r.push({ i:(y - 1) * 2, cr:Number(c.cr), guess:true }); return r; }
+function overviewView(){
+  const M = DATA.meta, G = DATA.geplan || { cats:[] }, place = ovPlace(), L = M.allocLabels || {};
+  const list = Object.values(DATA.courses).filter(c => c.type === '必修' || c.type === '選修');
+  const rows = OV_SEM.map(() => ({ req:[], el:[], ge:[], reqCr:0, geCr:0 })), unplaced = [], flex = [];
+  list.forEach(c => { const sl = ovSlots(c); if (!sl.length) { unplaced.push(c); return; } sl.forEach((x, k) => { const r = rows[x.i]; const it = { c, cr:x.cr, k:x.i, year:sl.length > 1 }; if (c.type === '必修') { r.req.push(it); r.reqCr += x.cr; } else r.el.push(it); }); });
+  G.cats.forEach(k => k.courses.forEach(c => { const any = c.sem.some(v => Number(v)); if (!any) flex.push(c.name + ' ' + c.cr); c.sem.forEach((v, i) => { if (Number(v)) { rows[i].ge.push({ name:c.name, cr:Number(v), cat:k.name }); rows[i].geCr += Number(v); } }); }));
+  const geTot = G.cats.reduce((a, k) => a + k.courses.reduce((b, c) => b + (Number(c.cr) || 0), 0), 0);
+  let h = '<p>每學期的院系必修（粗框）、全人教育與可選的專業選修。點模組，看這條路徑分布在哪些學期；把滑鼠移到課程上，看它的先修與後續課程。</p>';
+  h += '<div class="ov-sum"><span>畢業 <b>' + (M.grad || '') + '</b></span><span>' + esc(L.ge || '全人教育') + ' <b>' + (M.alloc.ge || geTot) + '</b></span><span>' + esc((M.split && M.split.reqLabel) || '專業必修') + ' <b>' + (M.reqCredits || 0) + '</b></span><span>' + esc(L.cross || '選修') + ' <b>' + (M.alloc.cross || 0) + '</b></span></div>';
+  h += '<div class="bar"><button data-ovm="-1" aria-pressed="' + (ovm === -1) + '">全部</button>' + DATA.modules.map((m, i) => '<button data-ovm="' + i + '" aria-pressed="' + (ovm === i) + '"><span class="dot" style="background:' + esc(m.color) + '"></span>' + esc(m.name) + '</button>').join('') + '</div>';
+  const hasPre = list.some(c => (c.pre || []).length);
+  h += '<div class="bar">' + (hasPre ? '<button data-ovall="1" aria-pressed="' + ovAll + '">顯示全部先修關係</button><span class="muted" style="font-size:13px">先修關係依學系設定，正式擋修以學系公告為準。</span>' : '<span class="muted" style="font-size:13px">學系尚未設定先修關係。</span>') + '</div>';
+  h += '<div class="ov-legend"><span><i style="border:2.5px solid #7A4427;background:#fff"></i>院系必修</span><span><i style="background:#EFE9DF"></i>' + esc(L.ge || '全人教育') + '</span><span><i style="border:1.5px dashed #B9AC9A;background:#fff"></i>專業選修（色點＝所屬模組）</span><span><i style="background:#FBEFD6;border:2.5px solid #7A4427"></i>專題</span><span><i style="background:#EFEAE3;border:1.5px solid #B9AC9A"></i>實習</span></div>';
+  const cell = (it, cls, inner) => { let on = '', badge = '', st = ''; if (ovm !== -1) { const hit = (place[it.c.id] || []).find(x => x[0] === ovm); if (hit) { on = ' on'; st = ' style="--mc:' + esc(DATA.modules[ovm].color) + '"'; badge = '<span class="ov-nb">' + (hit[1] + 1) + '</span>'; } }
+    return '<div class="' + cls + on + '" data-oid="' + it.c.id + '" data-ok="' + it.k + '" tabindex="0"' + st + '>' + inner + badge + '</div>'; };
+  const dots = id => { const ms = [...new Set((place[id] || []).map(x => x[0]))]; return ms.length ? '<span class="ov-dots">' + ms.map(i => '<i style="background:' + esc(DATA.modules[i].color) + '" title="' + esc(DATA.modules[i].name) + '"></i>').join('') + '</span>' : ''; };
+  h += '<div class="ov-wrap' + (ovm !== -1 ? ' fm' : '') + (ovAll ? ' showall' : '') + '" id="ovWrap"><svg id="ovSvg" aria-hidden="true"></svg><div class="ov-grid"><div class="h">學期</div><div class="h">' + esc(L.ge || '全人教育') + '</div><div class="h">' + esc((M.split && M.split.reqLabel) || '院系必修') + '</div><div class="h">專業選修（可選）</div>';
+  rows.forEach((r, i) => { const nm = (a, b) => a.c.name.localeCompare(b.c.name, 'zh-Hant');
+    h += '<div class="ov-row' + (i % 2 ? ' alt' : '') + (i && i % 2 === 0 ? ' y' : '') + '"><div class="ov-lab">' + OV_SEM[i] + '<small>必修 ' + r.reqCr + ' 學分' + (r.geCr ? '<br>全人 ' + r.geCr + ' 學分' : '') + '</small></div>' +
+      '<div class="ov-ge">' + r.ge.map(g => '<span title="' + esc(g.cat) + '">' + esc(g.name) + ' ' + g.cr + '</span>').join('') + '</div>' +
+      '<div class="ov-reqs">' + r.req.sort(nm).map(it => cell(it, 'ov-box' + (it.c.kind === '專題' ? ' proj' : ''), '<b>' + esc(it.c.name) + '</b><small>' + it.cr + ' 學分' + (it.year ? '（學年）' : '') + '</small>' + dots(it.c.id))).join('') + '</div>' +
+      '<div class="ov-els">' + (r.el.sort(nm).map(it => cell(it, 'ov-el' + (it.c.kind === '實習' ? ' intern' : ''), esc(it.c.name) + ' <small class="muted">' + it.cr + '</small>' + dots(it.c.id))).join('') || '<small class="muted">—</small>') + '</div></div>'; });
+  h += '</div></div>';
+  const notes = [];
+  if (flex.length) notes.push('<b>學期彈性</b>：' + esc(flex.join('、')) + '（學分）。');
+  if (unplaced.length) notes.push('<b>未設定學期</b>：' + esc(unplaced.map(c => c.name).join('、')) + '。');
+  if (G.source) notes.push('全人教育依「' + esc(G.source) + '」。');
+  if (notes.length) h += '<div class="ov-note">' + notes.join('<br>') + '</div>';
+  return h;
+}
+let ovAll = false, ovLinks = [];
+function ovDraw(){
+  const wrap = document.getElementById('ovWrap'), svg = document.getElementById('ovSvg'); if (!wrap) return;
+  const W = wrap.getBoundingClientRect(); svg.setAttribute('viewBox', '0 0 ' + W.width + ' ' + W.height);
+  ovLinks = []; Object.values(DATA.courses).forEach(c => (c.pre || []).forEach(p => ovLinks.push([p, c.id])));
+  const pick = (id, last) => { const els = [...wrap.querySelectorAll('[data-oid="' + id + '"]')]; return els.length ? els[last ? els.length - 1 : 0] : null; };
+  svg.innerHTML = ovLinks.map(([a, b]) => { const A = pick(a, true), B = pick(b, false); if (!A || !B) return '';
+    const r1 = A.getBoundingClientRect(), r2 = B.getBoundingClientRect(); let d;
+    if (Math.abs(r1.top - r2.top) < 5) { const y = r1.top + r1.height / 2 - W.top; d = 'M' + (r1.right - W.left) + ' ' + y + ' L' + (r2.left - W.left) + ' ' + y; }
+    else { const x1 = r1.left + r1.width / 2 - W.left, y1 = r1.bottom - W.top, x2 = r2.left + r2.width / 2 - W.left, y2 = r2.top - W.top, k = Math.max(30, Math.abs(y2 - y1) * .5); d = 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + k) + ' ' + x2 + ' ' + (y2 - k) + ' ' + x2 + ' ' + y2; }
+    return '<path data-a="' + a + '" data-b="' + b + '" d="' + d + '"/>'; }).join('');
+}
+function ovHover(id){
+  const wrap = document.getElementById('ovWrap'); if (!wrap) return;
+  wrap.classList.remove('fh'); wrap.querySelectorAll('.hl').forEach(e => e.classList.remove('hl', 'me')); if (!id) return;
+  const set = new Set([id]), up = [id], down = [id];
+  while (up.length) { const x = up.pop(); ovLinks.forEach(([a, b]) => { if (b === x && !set.has(a)) { set.add(a); up.push(a); } }); }
+  while (down.length) { const x = down.pop(); ovLinks.forEach(([a, b]) => { if (a === x && !set.has(b)) { set.add(b); down.push(b); } }); }
+  if (set.size < 2) return;
+  wrap.classList.add('fh');
+  wrap.querySelectorAll('[data-oid]').forEach(e => e.classList.toggle('hl', set.has(e.dataset.oid)));
+  wrap.querySelectorAll('[data-oid="' + id + '"]').forEach(e => e.classList.add('me'));
+  wrap.querySelectorAll('path').forEach(p => p.classList.toggle('hl', set.has(p.dataset.a) && set.has(p.dataset.b)));
+}
+document.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-oid]'); ovHover(t ? t.dataset.oid : null); });
+document.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('[data-oid]'); ovHover(t ? t.dataset.oid : null); });
+window.addEventListener('resize', ovDraw);
+function render(){
+  const D = DATA.meta;
+  let h = '<header><p class="muted">' + esc(D.dept || '') + (D.year ? '・' + esc(D.year) : '') + '</p><h1>' + esc(D.title || '課程地圖') + '</h1>' + (D.intro ? '<p>' + esc(D.intro) + '</p>' : '') + '</header>';
+  h += '<section><h2>學分配置</h2><div class="card">' + donut() + '</div></section>';
+  h += '<section><h2>' + (view === 'overview' ? '修業全貌' : '課程模組') + '</h2>';
+  if (MODE === 'both') h += '<div class="bar"><button data-view="matrix" aria-pressed="' + (view === 'matrix') + '">矩陣版</button><button data-view="nodes" aria-pressed="' + (view === 'nodes') + '">能力節點版</button><button data-view="overview" aria-pressed="' + (view === 'overview') + '">修業全貌</button></div>';
+  h += (view === 'matrix' ? matrixView() : view === 'nodes' ? nodesView() : overviewView()) + '</section>';
+  h += '<footer>' + esc(D.note || '本頁為課程規劃示意，實際開課與學分採計以應修科目表及修業規則為準。') + '</footer>';
+  document.getElementById('app').innerHTML = h;
+  if (view === 'overview') { ovDraw(); if (document.fonts) document.fonts.ready.then(ovDraw); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('button,[data-dsel]'); if (!b) return; const d = b.dataset;
+  if (d.dsel) dsel = d.dsel; if (d.dmode) { dmode = d.dmode; if (dmode === 'cmp' && (dsel === 'req' || dsel === 'rest')) dsel = 'major'; }
+  if (d.sel !== undefined) sel = Number(d.sel) === sel ? -1 : Number(d.sel);
+  if (d.view) view = d.view; if (d.tab) tab = d.tab; if (d.ovm !== undefined) ovm = Number(d.ovm); if (d.ovall) ovAll = !ovAll; if (d.pick !== undefined) pick = Number(d.pick);
+  const key = Object.keys(d)[0], val = d[key]; render(); const again = document.querySelector('button[data-' + key + '="' + val + '"]'); if (again) again.focus(); });
+if (DATA) { document.title = (DATA.meta.dept ? DATA.meta.dept + '｜' : '') + (DATA.meta.title || '課程地圖'); render(); }
+</script>
+</body>
+</html>
