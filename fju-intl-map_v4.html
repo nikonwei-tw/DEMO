@@ -185,7 +185,15 @@ header{padding-inline:32px}
 #pair .phd{grid-column:1/-1;display:flex;align-items:center;padding:0 37px 0 40px;gap:14px;border-bottom:1px solid var(--line)}
 #pair select,#pair .action{font-size:20px;line-height:1.2;font-weight:600;height:47px;min-height:0;color:#154b56;padding:0 13px;background:#f4f9f9;cursor:pointer;border:1px solid #b7d0d3;border-radius:8px}
 #pair select{width:206px}
-#pair #pType{width:186px}
+#pair #pType{width:232px}
+#pair.league .pRight{grid-template-rows:67px 43px 454px 50px 61px}
+#pair.league .pNav{display:none}
+#pair.league #pList .pRow{height:min(41px,calc(454px / var(--rows)))}
+#pair.league.homeInList .pRight{grid-template-rows:67px 43px 504px 61px}
+#pair.league.homeInList #pFU{display:none}
+#pair.league.homeInList #pList .pRow{height:min(43px,calc(504px / var(--rows)))}
+#pair.league #pList .pRow.pLocal:not(.selected){background:#fff4ec}
+#pair.league .pRight #pWarn{border-top:1px solid var(--line);padding-top:4px}
 #pair .action{background:white;color:var(--a);border-color:#90b9ba;gap:9px;padding:0 17px}
 #pair select:hover,#pair .action:hover{background:#e8f5f4}
 #pair .pLeft{display:grid;grid-template-rows:102px 467px 106px;position:relative}
@@ -358,7 +366,7 @@ header{padding-inline:32px}
   <h1>境外學位生多的學校，華語生也多嗎？</h1>
   <div class="spacer"></div>
   <select id="pType" aria-label="選擇校院類型">
-   <option value="">全部校院</option><option>私立一般大學</option><option>公立一般大學</option><option>一般大學</option><option>技專校院</option><option>私立技專校院</option><option>公立技專校院</option>
+   <option value="">全部校院</option><option>優久大學聯盟學校</option><option>私立一般大學</option><option>公立一般大學</option><option>一般大學</option><option>技專校院</option><option>私立技專校院</option><option>公立技專校院</option>
   </select>
   <select id="pScope" aria-label="華語文中心篩選">
    <option value="all">不限華語生人數</option><option value="permit">可境外招生</option><option value="pos">華語生人數大於 0</option>
@@ -426,13 +434,14 @@ header{padding-inline:32px}
 <p>例如 114 入學年校內三類合計為 201 人。平臺 114 學年度的三類在學人數為 879 人，包含不同入學年的學生，兩個數字無法直接比較。</p></div>
 <div id="pDetails">
 <h3>境外學位生與華語文中心比較</h3>
+<p>「優久大學聯盟學校」依<a href="https://u9.tku.edu.tw/" target="_blank" rel="noopener">優久大學聯盟官網</a>的 13 所成員校篩選，包含輔仁大學。可再依華語文中心招生資格或表列人數縮小範圍，圖表、名次與分組中位數會一起更新。</p>
 <p><b>境外學位生</b>採校務資訊公開平臺 <a href="https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatForeignStudentGroupByIdentity/Index" target="_blank" rel="noopener">學3-7</a> 的 114 學年度日間學制在學人數，基準日為 114 年 10 月 15 日。排除交換生等非學位生。上方「含陸生／不含陸生」只調整學位生，與來源分布及全臺排名同步。</p>
 <p><b>華語生</b>取自教育部 <a href="https://stats.moe.gov.tw/files/detail/114/114_ab113.xlsx" target="_blank" rel="noopener">114 學年度校別表</a> 的「大專附設華語文中心學生」欄，並與國際及兩岸教育司 <a href="https://data.gov.tw/dataset/33001" target="_blank" rel="noopener">114 年華語文中心校別表</a> 核對。此欄屬非學位生，僅涵蓋可境外招生中心，依表註含大陸地區及港澳生。未另加交換生或短期研習生。兩表統計對象不同，華語生數不宜解讀為 10 月 15 日當天的在學人數。</p>
 <p class="caution"><b>輔仁大學</b>在教育部 <a href="https://ws.moe.edu.tw/001/Upload/7/relfile/6645/103663/6f95b63c-d2a2-4b53-a7aa-f4a9540eb778.pdf#page=2" target="_blank" rel="noopener">114 年可境外招生名單第 2 頁</a>。兩份校別表均列 0 人，本圖照錄。113 年國際及兩岸教育司校別表列 183 人，114 年列 0 的原因待核對，無法據此認定停招或實際無人就讀。</p>
 <p>以校務資訊公開平臺學3-1 的 147 校為範圍，按學校代碼配對。138 校兩欄有值，另 9 校缺華語生資料，列「未列」且不納入相關係數、中位數及前十名重疊計算。華語生表列 0 的學校仍納入計算。可境外招生名單有 71 個單位，臺大兩個單位合併後共 70 校，當中 55 校表列人數大於 0。可用右上方選單改變比較學校。</p>
 <p><b>如何解讀</b>　Spearman 等級相關係數 ρ 衡量兩項人數排序的一致程度。每校權重相同，並列採平均名次。越接近 1 表示兩邊越常同時居前，接近 0 表示排序關聯較弱。表中名次以當前範圍的選定欄位由多至少計算，同值並列。兩欄長條採同一刻度。散布圖重疊時請從右側選校，放大只改變視野。分組邊界為 500 與 1,000 人，僅供本次比較。</p>
 <p>校院規模、地點、學制及招生管道都可能影響兩項人數。本表沒有追蹤個別學生，不能用兩個總數相除估算華語生升讀學位的比例。若要評估升學成效，需追蹤同一批華語生後續申請、錄取與註冊情形。</p>
-<p>按欄名切換升降冪，搜尋只定位學校。圖上「匯出比較表」匯出篩選後的校院，本視窗「匯出逐校比較」匯出完整 147 校。下方輔大固定列不重複計數。</p>
+<p>按欄名切換升降冪，搜尋只定位學校。圖上「匯出比較表」匯出篩選後的校院，本視窗「匯出逐校比較」匯出完整 147 校。輔大的固定對照列不重複計數。</p>
 </div>
 <h3>操作方式</h3>
 <p><span class="campusDetails">地圖可點右列國名或地圖色塊。<kbd>↑</kbd> <kbd>↓</kbd> 逐筆切換，<kbd>Home</kbd> 回世界總覽，<kbd>空白鍵</kbd> 輪播或暫停。入學年比較可選國別或點選不同入學年。</span><span class="rankDetails">排名圖可切換前 10 名與前 15 名，點校名查看與輔大的差距。</span><span class="file">按 <kbd>1</kbd> 至 <kbd>5</kbd> 依序切換五張圖，<kbd>F</kbd> 全螢幕。</span></p>
@@ -938,6 +947,10 @@ $('#csvS').onclick=()=>{
  exportCSV('校務資訊公開平臺_114學年度境外學位生排名_'+udbScope(),[['學年度','計算名次','學校統計處代碼','學校名稱',...platformRoles.slice(0,included()),'採計人數','採計人數減輔大人數','排名範圍','資料來源','公開表冊網址'],...records.map(d=>[114,d.rank,d.code,d.name,...d.sub.slice(0,included()),d.n,d.n-fju.n,'日間學制在學學位生（'+udbScope()+'）',udbSource+' 學3-7、學3-1',udbUrl])])
 };
 const centerData={"0001":[783,1,"公立","一般大學","國立政治大學"],"0002":[808,4,"公立","一般大學","國立清華大學"],"0003":[585,1,"公立","一般大學","國立臺灣大學"],"0004":[4567,1,"公立","一般大學","國立臺灣師範大學"],"0005":[753,8,"公立","一般大學","國立成功大學"],"0006":[200,6,"公立","一般大學","國立中興大學"],"0007":[306,1,"公立","一般大學","國立陽明交通大學"],"0008":[522,1,"公立","一般大學","國立中央大學"],"0009":[213,8,"公立","一般大學","國立中山大學"],"0012":[0,4,"公立","一般大學","國立臺灣海洋大學"],"0013":[0,10,"公立","一般大學","國立中正大學"],"0014":[130,8,"公立","一般大學","國立高雄師範大學"],"0015":[25,6,"公立","一般大學","國立彰化師範大學"],"0017":[0,null,"公立","一般大學","國立臺北大學"],"0018":[0,8,"公立","一般大學","國立嘉義大學"],"0019":[0,8,"公立","一般大學","國立高雄大學"],"0020":[0,11,"公立","一般大學","國立東華大學"],"0021":[0,7,"公立","一般大學","國立暨南國際大學"],"0022":[0,null,"公立","技專校院","國立臺灣科技大學"],"0023":[1,7,"公立","技專校院","國立雲林科技大學"],"0024":[15,9,"公立","技專校院","國立屏東科技大學"],"0025":[19,4,"公立","技專校院","國立臺北科技大學"],"0028":[0,null,"公立","一般大學","國立臺北藝術大學"],"0029":[0,null,"公立","一般大學","國立臺灣藝術大學"],"0030":[16,11,"公立","一般大學","國立臺東大學"],"0031":[0,null,"公立","一般大學","國立宜蘭大學"],"0032":[9,3,"公立","一般大學","國立聯合大學"],"0033":[0,null,"公立","技專校院","國立虎尾科技大學"],"0035":[0,null,"公立","一般大學","國立臺南藝術大學"],"0036":[0,null,"公立","一般大學","國立臺南大學"],"0037":[0,1,"公立","一般大學","國立臺北教育大學"],"0039":[149,6,"公立","一般大學","國立臺中教育大學"],"0042":[0,null,"公立","技專校院","國立澎湖科技大學"],"0043":[0,7,"公立","技專校院","國立勤益科技大學"],"0044":[7,5,"公立","一般大學","國立體育大學"],"0046":[0,null,"公立","技專校院","國立臺北護理健康大學"],"0047":[492,10,"公立","技專校院","國立高雄餐旅大學"],"0048":[77,11,"公立","一般大學","國立金門大學"],"0049":[0,null,"公立","一般大學","國立臺灣體育運動大學"],"0050":[0,null,"公立","技專校院","國立臺中科技大學"],"0051":[0,null,"公立","技專校院","國立臺北商業大學"],"0052":[101,9,"公立","一般大學","國立屏東大學"],"0053":[0,null,"公立","技專校院","國立高雄科技大學"],"0144":[0,null,"公立","技專校院","國立臺灣戲曲學院"],"0221":[0,null,"公立","技專校院","國立臺南護理專科學校"],"0222":[null,null,"公立","技專校院","國立臺東專科學校"],"1001":[848,6,"私立","一般大學","東海大學"],"1002":[0,2,"私立","一般大學","輔仁大學"],"1003":[236,3,"私立","一般大學","東吳大學"],"1004":[1043,3,"私立","一般大學","中原大學"],"1005":[1764,2,"私立","一般大學","淡江大學"],"1006":[811,2,"私立","一般大學","中國文化大學"],"1007":[456,6,"私立","一般大學","逢甲大學"],"1008":[970,6,"私立","一般大學","靜宜大學"],"1009":[0,null,"私立","一般大學","長庚大學"],"1010":[0,5,"私立","一般大學","元智大學"],"1011":[324,3,"私立","一般大學","中華大學"],"1012":[191,7,"私立","一般大學","大葉大學"],"1013":[0,null,"私立","一般大學","華梵大學"],"1014":[668,9,"私立","一般大學","義守大學"],"1015":[37,4,"私立","一般大學","世新大學"],"1016":[1231,2,"私立","一般大學","銘傳大學"],"1017":[291,4,"私立","一般大學","實踐大學"],"1018":[819,7,"私立","技專校院","朝陽科技大學"],"1019":[0,null,"私立","一般大學","高雄醫學大學"],"1020":[12,9,"私立","一般大學","南華大學"],"1021":[0,null,"私立","一般大學","真理大學"],"1022":[0,null,"私立","一般大學","大同大學"],"1023":[346,8,"私立","技專校院","南臺科技大學"],"1024":[1288,9,"私立","技專校院","崑山科技大學"],"1025":[0,null,"私立","技專校院","嘉南藥理大學"],"1026":[0,9,"私立","技專校院","樹德科技大學"],"1027":[125,11,"私立","一般大學","慈濟大學"],"1028":[0,null,"私立","一般大學","臺北醫學大學"],"1029":[0,null,"私立","一般大學","中山醫學大學"],"1030":[612,3,"私立","技專校院","龍華科技大學"],"1031":[420,10,"私立","技專校院","輔英科技大學"],"1032":[0,4,"私立","技專校院","明新科技大學"],"1033":[126,10,"私立","一般大學","長榮大學"],"1034":[568,7,"私立","技專校院","弘光科技大學"],"1035":[0,null,"私立","一般大學","中國醫藥大學"],"1036":[0,null,"私立","技專校院","健行科技大學"],"1037":[1060,10,"私立","技專校院","正修科技大學"],"1038":[1062,4,"私立","技專校院","萬能科技大學"],"1039":[0,null,"私立","一般大學","玄奘大學"],"1040":[446,6,"私立","技專校院","建國科技大學"],"1041":[0,null,"私立","技專校院","明志科技大學"],"1042":[0,null,"私立","技專校院","台鋼科技大學"],"1043":[0,null,"私立","技專校院","大仁科技大學"],"1044":[0,null,"私立","技專校院","聖約翰科技大學"],"1045":[0,null,"私立","技專校院","嶺東科技大學"],"1046":[0,5,"私立","技專校院","中國科技大學"],"1047":[0,null,"私立","技專校院","中臺科技大學"],"1048":[6,7,"私立","一般大學","亞洲大學"],"1049":[1371,2,"私立","一般大學","開南大學"],"1050":[45,11,"私立","一般大學","佛光大學"],"1051":[0,null,"私立","技專校院","台南應用科技大學"],"1052":[0,null,"私立","技專校院","中信科技大學"],"1053":[0,5,"私立","技專校院","元培醫事科技大學"],"1054":[0,null,"私立","技專校院","景文科技大學"],"1055":[0,null,"私立","技專校院","中華醫事科技大學"],"1056":[0,null,"私立","技專校院","東南科技大學"],"1057":[0,null,"私立","技專校院","德明財經科技大學"],"1060":[0,null,"私立","技專校院","南開科技大學"],"1061":[198,3,"私立","技專校院","中華科技大學"],"1062":[0,null,"私立","技專校院","僑光科技大學"],"1063":[0,null,"私立","技專校院","育達科技大學"],"1064":[0,10,"私立","技專校院","美和科技大學"],"1065":[317,10,"私立","技專校院","吳鳳科技大學"],"1069":[0,null,"私立","技專校院","修平科技大學"],"1070":[0,null,"私立","技專校院","長庚科技大學"],"1071":[1324,3,"私立","技專校院","臺北城市科技大學"],"1072":[0,null,"私立","技專校院","敏實科技大學"],"1073":[0,null,"私立","技專校院","醒吾科技大學"],"1075":[772,9,"私立","技專校院","文藻外語大學"],"1076":[0,null,"私立","技專校院","華夏科技大學"],"1078":[0,null,"私立","技專校院","致理科技大學"],"1079":[0,null,"私立","一般大學","康寧大學"],"1080":[0,null,"私立","技專校院","宏國德霖科技大學"],"1082":[414,5,"私立","技專校院","崇右影藝科技大學"],"1083":[0,null,"私立","技專校院","台北海洋科技大學"],"1084":[0,null,"私立","技專校院","亞東科技大學"],"1085":[0,null,"私立","一般大學","馬偕醫學大學"],"1125":[0,null,"私立","一般大學","中信金融管理學院"],"1168":[77,3,"私立","技專校院","南亞技術學院"],"1183":[0,null,"私立","技專校院","黎明技術學院"],"1185":[0,null,"私立","技專校院","德育護理健康學院"],"1196":[0,null,"私立","一般大學","法鼓文理學院"],"1282":[0,null,"私立","技專校院","馬偕醫護管理專科學校"],"1283":[null,null,"私立","技專校院","仁德醫護管理專科學校"],"1284":[0,null,"私立","技專校院","樹人醫護管理專科學校"],"1285":[null,null,"私立","技專校院","慈惠醫護管理專科學校"],"1286":[0,null,"私立","技專校院","耕莘健康管理專科學校"],"1287":[0,null,"私立","技專校院","敏惠醫護管理專科學校"],"1289":[null,null,"私立","技專校院","育英醫護管理專科學校"],"1291":[0,null,"私立","技專校院","聖母醫護管理專科學校"],"1292":[null,null,"私立","技專校院","新生醫護管理專科學校"],"1293":[null,null,"私立","技專校院","崇仁醫護管理專科學校"],"1R02":[0,null,"私立","宗教研修學院","基督教台灣浸會神學院"],"1R03":[0,null,"私立","宗教研修學院","臺北基督學院"],"1R05":[0,null,"私立","宗教研修學院","台灣神學研究學院"],"1R06":[0,null,"私立","宗教研修學院","一貫道崇德學院"],"1R07":[null,null,"私立","宗教研修學院","台灣基督長老教會南神神學院"],"1R08":[0,null,"私立","宗教研修學院","中華福音神學研究學院"],"1R09":[null,null,"私立","宗教研修學院","唯心聖教學院"],"1R10":[null,null,"私立","宗教研修學院","福智佛教學院"],"3002":[0,null,"公立","一般大學","臺北市立大學"]};
+// 優久大學聯盟成員，依聯盟官網順序列出教育部學校代碼。https://u9.tku.edu.tw/
+const leagueSchools=new Set(["1028", "1004", "1005", "1003", "1017", "1006", "1015", "1016", "1002", "1001", "1007", "1022", "1008"]);
+const leagueChosen=()=>$('#pType').value==='優久大學聯盟學校';
+const pPageLimit=()=>leagueChosen()?leagueSchools.size:10;
 const pairState={selected:'1002',sort:'n',desc:true,page:0,q:'',groups:false,zoom:false};
 const cenURLs=['https://data.gov.tw/dataset/33001','https://stats.moe.gov.tw/files/detail/114/114_ab113.xlsx','https://ws.moe.edu.tw/001/Upload/7/relfile/6645/103663/6f95b63c-d2a2-4b53-a7aa-f4a9540eb778.pdf'];
 const pinNames={'輔仁大學':'輔仁大學','國立臺灣師範大學':'臺師大','國立臺灣大學':'臺大','國立清華大學':'清大','國立成功大學':'成大','國立政治大學':'政大','國立臺北教育大學':'北教大','中國文化大學':'文化大學','臺北城市科技大學':'臺北城市科大','國立中央大學':'中央大學','國立陽明交通大學':'陽明交大','國立臺灣科技大學':'臺科大','國立臺北科技大學':'北科大'};
@@ -948,7 +961,8 @@ function pDataset(){
   return {...d,han,permit:page,owner,kind,title}
  });
  const name=$('#pType').value,permit=$('#pScope').value;
- const sub=all.filter(d=>(!name||d.kind===name||d.owner+d.kind===name)&&(permit==='all'||(permit==='permit'?d.permit:d.han>0)));
+ const matchSchool=d=>leagueChosen()?leagueSchools.has(d.code):(!name||d.kind===name||d.owner+d.kind===name);
+ const sub=all.filter(d=>matchSchool(d)&&(permit==='all'||(permit==='permit'?d.permit:d.han>0)));
  const pairs=sub.filter(d=>d.han!=null);
  return {all,sub,pairs}
 }
@@ -1019,11 +1033,16 @@ function pRow(d,pin=false){
  return '<button class="pRow '+(d.code==='1002'?'pLocal ':'')+(d.code===pairState.selected?'selected':'')+'" aria-pressed="'+(d.code===pairState.selected)+'" data-pcode="'+d.code+'" title="'+d.name+'　境外學位生 '+fmt(d.n)+' 人，華語文中心'+(d.han===null?'未列':'表列 '+fmt(d.han)+' 人')+'"><span class="pFirst">'+(pin?'本校':d.order)+'</span><span class="pName" '+(d.title.length>9?'style="font-size:16px"':'')+'>'+d.title+'</span>'+val(d.n,4567,false)+val(d.han,4567,true)+'</button>';
 }
 function pList(){
- const p=pairState,rows=pSorted(),np=Math.max(1,Math.ceil(rows.length/10));p.page=clamp(p.page,0,np-1);
- const first=p.page*10;
- $('#pList').innerHTML=rows.slice(first,first+10).map(d=>pRow(d)).join('')||'<div class="pEmpty">目前篩選範圍內查無符合的學校。<br><button id="pReset">顯示全部校院</button></div>';
+ const p=pairState,rows=pSorted(),limit=pPageLimit(),np=Math.max(1,Math.ceil(rows.length/limit));
+ const league=leagueChosen();
+ $('#pair').classList.toggle('league',league);
+ $('#pair').classList.toggle('homeInList',league&&rows.some(d=>d.code==='1002'));
+ $('#pList').style.setProperty('--rows',Math.max(1,rows.length));
+ if(league)$('#pairNumber').textContent=p.q?'找到 '+rows.length+' 校':'共 '+rows.length+' 校';p.page=clamp(p.page,0,np-1);
+ const first=p.page*limit;
+ $('#pList').innerHTML=rows.slice(first,first+limit).map(d=>pRow(d)).join('')||'<div class="pEmpty">目前篩選範圍內查無符合的學校。<br><button id="pReset">顯示全部校院</button></div>';
  $('#pFU').innerHTML=pRow(pDataset().all.find(d=>d.code==='1002'),true);
- $('#pPager').textContent=rows.length?'第 '+(first+1)+'–'+Math.min(rows.length,first+10)+' 筆，共 '+rows.length+' 校':'查無符合資料';
+ $('#pPager').textContent=rows.length?'第 '+(first+1)+'–'+Math.min(rows.length,first+limit)+' 筆，共 '+rows.length+' 校':'查無符合資料';
  $('#pPage').textContent=(p.page+1)+' / '+np;
  $('#pPrev').disabled=p.page===0;$('#pNext').disabled=p.page===np-1;
  for(let [sel,val] of [['#pDeg','n'],['#pHan','han']]){
@@ -1049,7 +1068,7 @@ function pDraw(animateIn=false){
  $('#pTip').hidden=true;keysOn('#pScatter',!groups);keysOn('#pGroups',groups);
  pFocus();if(groups){pGroups();return}
  const {pairs}=pDataset(),sel=p.selected;
- const xl=90,xr=902,yt=50,yb=393,dx=p.zoom?250:500,dy=p.zoom?250:1000;
+ const xl=90,xr=902,yt=50,yb=393,dx=p.zoom?250:500,dy=p.zoom?250:leagueChosen()?500:1000;
  const xMax=p.zoom?1500:Math.max(500,Math.ceil(Math.max(...pairs.map(d=>d.n),1)/dx)*dx);
  const yMax=p.zoom?1250:Math.max(1000,Math.ceil(Math.max(...pairs.map(d=>d.han),1)/dy)*dy);
  const x=n=>xl+(xr-xl)*n/xMax,y=n=>yb-(yb-yt)*n/yMax;
@@ -1080,10 +1099,14 @@ function pDraw(animateIn=false){
  const labels=[];
  function addLabel(d){
   if(!d||labels.some(l=>l.code===d.code))return;
-  const name=pAbbr(d.title),w=name.length*18+10,focus=d.code===sel,fu=d.code==='1002';
+  const name=leagueChosen()&&d.code==='1028'?'北醫大':pAbbr(d.title),w=name.length*18+10,focus=d.code===sel,fu=d.code==='1002';
   let ops=[[16,-11],[-w-15,-11],[-w/2,-44],[-w/2,18],[14,-39],[-w-17,-40],[-w/2,-64],[-w/2,-84],[25,-66],[-w-25,-65]];
   if((d.code==='1049'||d.code==='0001')&&d.han>0)ops=[[-w-17,-26],[19,-27],[32,-55],[-w-32,-48],...ops];
   if(d.han<125)ops=[ops[2],ops[6],ops[7],ops[8],ops[9],ops[4],ops[5]];
+  if(leagueChosen()&&!p.zoom){
+   const aim={'1002':[23,-44],'1003':[-w/2,-52],'1015':[-24,-37],'1017':[50,-26],'1028':[-w/2,-36]}[d.code];
+   if(aim)ops.unshift(aim)
+  }
   let box=null;
   for(let [a,b] of ops){
    let tx=clamp(d.x+a,xl+4,xr-w),ty=d.y+b;
@@ -1098,7 +1121,7 @@ function pDraw(animateIn=false){
    if(rows.some(r=>r.x+8>tx&&r.x-8<tx+w&&r.y+7>ty&&r.y-7<ty+24))continue;
    box={x:tx,y:ty,w,code:d.code};break
   }
-  if(!box&&(focus||fu)){
+  if(!box&&(focus||fu||leagueChosen())){
    let best=Infinity;
    for(let ty=yt;ty<=yb-30;ty+=10)for(let tx=xl+3;tx<=xr-w;tx+=12){
     if(labels.some(l=>tx<l.x+l.w+5&&tx+w+5>l.x&&ty<l.y+29&&ty+29>l.y))continue;
@@ -1116,7 +1139,8 @@ function pDraw(animateIn=false){
   items.push(txt(box.x+w/2,box.y+19,name,'middle','pLabel','style="fill:'+clr+'" data-pcode="'+d.code+'"'));
  }
  const wanted=[sel,'1002',...rows.slice().sort((a,b)=>b.han-a.han).slice(0,2).map(d=>d.code),...rows.slice(0,3).map(d=>d.code),'1004','1016','1049',...rows.slice().sort((a,b)=>b.han-a.han).slice(0,10).map(d=>d.code)];
- for(let code of wanted){if(labels.length>=9)break;addLabel(rows.find(d=>d.code===code))}
+ if(leagueChosen())wanted.push(...rows.map(d=>d.code));
+ for(let code of wanted){if(labels.length>=(leagueChosen()?rows.length:9))break;addLabel(rows.find(d=>d.code===code))}
  if(!rows.length)items.push(txt((xl+xr)/2,220,'此範圍內無資料','middle','pAxisTitle'));
  $('#pPlot').innerHTML=items.join('');
 }
@@ -1128,7 +1152,7 @@ function pSelect(code,fromPlot=false){
  p.groups=false;
  if(fromPlot){
   p.q=$('#pSearch').value='';let i=pSorted().findIndex(v=>v.code===code);
-  if(i>=0)p.page=Math.floor(i/10)
+  if(i>=0)p.page=Math.floor(i/pPageLimit())
  }
  pList();pDraw()
 }
@@ -1172,7 +1196,7 @@ $('#pPlot').onpointerleave=()=>{$('#pTip').hidden=true};
 function pArrow(delta){
  const rows=pSorted();if(!rows.length)return;
  let i=rows.findIndex(d=>d.code===pairState.selected);
- i=i===-1?(delta>0?0:rows.length-1):(i+delta+rows.length)%rows.length;pairState.page=Math.floor(i/10);pSelect(rows[i].code)
+ i=i===-1?(delta>0?0:rows.length-1):(i+delta+rows.length)%rows.length;pairState.page=Math.floor(i/pPageLimit());pSelect(rows[i].code)
 }
 function pExport(full=false){
  let {all,sub}=pDataset(),rows=full?all:sub,order=(d,k)=>d[k]===null?'':1+rows.filter(v=>v[k]!=null&&v[k]>d[k]).length;
