@@ -285,6 +285,23 @@ header{padding-inline:32px}
 #about.pOn #pDetails{order:-1}
 #pDetails .caution{border-left:4px solid #dd632f;padding:4px 14px;background:#fff3eb;color:#773517}
 @media(prefers-reduced-motion:reduce){#pPlot .pop,.pGroupRow>i>i{animation:none}}
+#pMeasureBar{display:flex;align-items:center;gap:10px;margin-right:13px;font-size:18px;white-space:nowrap;color:#496778;font-weight:500}
+#pDegree{height:46px;font:600 20px/1.35 Arial,'Noto Sans CJK TC','Microsoft JhengHei',sans-serif;max-width:256px;width:253px;border:1px solid #006862;background:#006862;color:#fff;padding:0 9px 0 12px;border-radius:8px;cursor:pointer}
+#pDegree option{color:#15384e;background:white;font-size:18px}
+#pair .phd{gap:12px}
+#pair .phd h1{font-size:32px;line-height:1.3;white-space:nowrap}
+#pair .phd .pScopeLine{font-size:18.5px;line-height:1.35;margin-top:5px;color:#486577;white-space:nowrap}
+#pair #pType{width:224px}
+#pair #pScope{width:204px}
+#pair #pOrigins{width:219px;font-size:19px}
+#pair .phd select{padding-inline:10px}
+#pair .phd .action{padding:0 13px;font-size:19px}
+#pair .phd #pOrigins[data-adjust="1"]{color:#1e4788;background:#eff4fc;border-color:#8ca9c8}
+#pFocus .pMetric .pPeerRank{display:inline;font-size:15px;margin-left:10px;color:#305766;font-weight:600}
+#pFocus .pMetric{padding-left:17px;width:225px}
+#pFocus .pMetric:last-child{width:200px}
+#pDetails #activeMeasure{padding:9px 13px;background:#ebf6f3;color:#0b5853;font-weight:600}
+#pDetails .pRule{padding-left:18px;margin-top:5px;color:#3e6174}
 </style></head>
 <body>
 <div id="frame">
@@ -297,11 +314,17 @@ header{padding-inline:32px}
 <button id="mapTab" data-icon="map" aria-pressed="false" title="輔大校內國籍分布（2）">國籍分布</button>
 <button id="trendTab" data-icon="bars" aria-pressed="false" title="入學年比較（3）">入學年比較</button>
 <button id="rankTab" data-icon="bars" aria-pressed="false" title="全臺排名（4）">全臺排名</button>
-<button id="pairTab" data-icon="dots" aria-pressed="false" title="境外學位生與華語文中心人數（5）">華語文中心</button>
+<button id="pairTab" data-icon="dots" aria-pressed="false" title="學位生與華語文中心人數（5）">華語文中心</button>
 </nav>
 <div class="spacer"></div><div class="embedded mediaName" id="widgetTitle"></div><div class="spacer embedded"></div>
 <div class="mode live" id="roleChoice" hidden><button data-role="-1" aria-pressed="true">三類合計</button><button data-role="0" aria-pressed="false">港澳生</button><button data-role="1" aria-pressed="false">僑生</button><button data-role="2" aria-pressed="false">外籍生</button></div>
-<div class="mode live" id="rankChoice" aria-label="來源分布、全臺排名與華語文中心比較的學位生範圍"><button id="plusMain" aria-pressed="true">含陸生</button><button id="noMain" aria-pressed="false">不含陸生</button></div>
+<div class="mode live" id="rankChoice" aria-label="來源分布與全臺排名的學位生範圍"><button id="plusMain" aria-pressed="true">含陸生</button><button id="noMain" aria-pressed="false">不含陸生</button></div>
+<label class="live" id="pMeasureBar" hidden><span>比較對象</span>
+<select id="pDegree" aria-label="華語文中心比較對象">
+ <option value="foreign" selected>只看外國學位生</option>
+ <option value="all">境外學位生（含陸生）</option>
+ <option value="without">境外學位生（不含陸生）</option>
+</select></label>
 <button id="help" data-icon="info" class="ico live" aria-label="資料與操作說明" title="資料與操作說明"></button>
 <button id="full" data-icon="full" class="ico live file" aria-label="全螢幕" title="全螢幕（F）"></button>
 <div class="year mov" id="movYear">114 學年度</div>
@@ -363,13 +386,16 @@ header{padding-inline:32px}
 </section>
 <section id="pair" class="view" aria-label="境外學位生與華語文中心逐校比較" hidden>
  <div class="phd">
-  <h1>境外學位生多的學校，華語生也多嗎？</h1>
+  <div><h1 id="pCompareTitle">外國學位生多的學校，華語生也多嗎？</h1><div class="pScopeLine" id="pCompareNotes"></div></div>
   <div class="spacer"></div>
   <select id="pType" aria-label="選擇校院類型">
    <option value="">全部校院</option><option>優久大學聯盟學校</option><option>私立一般大學</option><option>公立一般大學</option><option>一般大學</option><option>技專校院</option><option>私立技專校院</option><option>公立技專校院</option>
   </select>
   <select id="pScope" aria-label="華語文中心篩選">
    <option value="all">不限華語生人數</option><option value="permit">可境外招生</option><option value="pos">華語生人數大於 0</option>
+  </select>
+  <select id="pOrigins" aria-label="華語文中心學生的國別範圍" title="華語生可依國別排除香港、澳門和大陸地區，無法辨識僑生身分。">
+   <option value="raw">華語生原表全數</option><option value="subset">華語生扣除港澳陸</option>
   </select>
   <button id="pDown" class="action" data-icon="download">匯出比較表</button>
  </div>
@@ -394,8 +420,8 @@ header{padding-inline:32px}
   <div id="pListHead" class="pRow">
    <span class="pFirst" title="按選定欄人數由多至少計算，並列者同名次">名次</span>
    <span class="pName">學校</span>
-   <button id="pDeg" aria-pressed="true">境外學位生 <i>↓</i></button>
-   <button id="pHan" aria-pressed="false">華語文中心 <i>↕</i></button>
+   <button id="pDeg" aria-pressed="true"><span id="pDegText">外國學位生</span> <i>↓</i></button>
+   <button id="pHan" aria-pressed="false"><span id="pHanText">華語文中心</span> <i>↕</i></button>
   </div>
   <div id="pList" aria-label="各校人數"></div>
   <div id="pFU"></div>
@@ -433,10 +459,18 @@ header{padding-inline:32px}
 <p>地圖的顏色表示所選入學年及身分的人數。選取一地後，橘色標示該地，百分比的分母是當前篩選條件下的合計。底圖採 <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/" target="_blank" rel="noopener">Natural Earth</a>，界線僅供定位。</p>
 <p>例如 114 入學年校內三類合計為 201 人。平臺 114 學年度的三類在學人數為 879 人，包含不同入學年的學生，兩個數字無法直接比較。</p></div>
 <div id="pDetails">
-<h3>境外學位生與華語文中心比較</h3>
-<p>「優久大學聯盟學校」依<a href="https://u9.tku.edu.tw/" target="_blank" rel="noopener">優久大學聯盟官網</a>的 13 所成員校篩選，包含輔仁大學。可再依華語文中心招生資格或表列人數縮小範圍，圖表、名次與分組中位數會一起更新。</p>
-<p><b>境外學位生</b>採校務資訊公開平臺 <a href="https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatForeignStudentGroupByIdentity/Index" target="_blank" rel="noopener">學3-7</a> 的 114 學年度日間學制在學人數，基準日為 114 年 10 月 15 日。排除交換生等非學位生。上方「含陸生／不含陸生」只調整學位生，與來源分布及全臺排名同步。</p>
-<p><b>華語生</b>取自教育部 <a href="https://stats.moe.gov.tw/files/detail/114/114_ab113.xlsx" target="_blank" rel="noopener">114 學年度校別表</a> 的「大專附設華語文中心學生」欄，並與國際及兩岸教育司 <a href="https://data.gov.tw/dataset/33001" target="_blank" rel="noopener">114 年華語文中心校別表</a> 核對。此欄屬非學位生，僅涵蓋可境外招生中心，依表註含大陸地區及港澳生。未另加交換生或短期研習生。兩表統計對象不同，華語生數不宜解讀為 10 月 15 日當天的在學人數。</p>
+<h3>學位生與華語文中心人數比較</h3>
+<p id="activeMeasure"></p>
+<p><b>為何預設只看外國學位生？</b>　若要討論華語中心與外國學生招生的關係，先排除僑生、港澳生和陸生，可以減少各校招生身分組成不同造成的影響。入學身分本身無法反映母語、華語能力或實際修課需求。</p>
+<p><b>學位生</b>依校務資訊公開平臺 <a href="https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatForeignStudentGroupByIdentity/Index" target="_blank" rel="noopener">學3-7</a>，採 114 年 10 月 15 日的日間學制在學人數。預設只計「外國學生」B 欄，已逐校核對 <a href="https://udb.moe.edu.tw/udata/DetailReportList/%E5%AD%B8%E7%94%9F%E9%A1%9E/StatForeignStudent/Index" target="_blank" rel="noopener">學3-2</a>。各範圍均不加計交換生、華語生等非學位生。此頁的選擇獨立於「來源分布」與「全臺排名」。</p>
+<table class="scopeTable" aria-label="三種學位生口徑">
+<thead><tr><th>比較對象</th><th>外國學生</th><th>僑生</th><th>港澳生</th><th>陸生</th><th>輔大合計</th></tr></thead>
+<tbody><tr><th>外國學位生</th><td>358</td><td>不計</td><td>不計</td><td>不計</td><td>358</td></tr>
+<tr><th>境外學位生（含陸生）</th><td>358</td><td>214</td><td>307</td><td>56</td><td>935</td></tr>
+<tr><th>境外學位生（不含陸生）</th><td>358</td><td>214</td><td>307</td><td>不計</td><td>879</td></tr></tbody></table>
+<p><b>華語生</b>預設沿用教育部 <a href="https://stats.moe.gov.tw/files/detail/114/114_ab113.xlsx" target="_blank" rel="noopener">114 學年度校別表</a> 的「大專附設華語文中心學生」，以 <a href="https://data.gov.tw/dataset/33001" target="_blank" rel="noopener">114 年校別資料</a> 核對。這項統計涵蓋可境外招生中心，包含大陸地區及港澳生，不另加交換生或短期研習生。兩表的統計對象不同，華語生人數不宜視為 10 月 15 日當天的在學人數。</p>
+<p>如選「華語生扣除港澳陸」，會依 <a href="https://data.gov.tw/dataset/6289" target="_blank" rel="noopener">教育部境外非學位生國別明細</a> 逐校扣除國別列為香港（31 人）、澳門（2 人）及大陸地區（2 人）的華語生。共 7 校受影響，全臺由 30,056 人改為 30,021 人。這份明細沒有僑生身分欄，不能藉由國別辨識僑生。</p>
+<p>「優久大學聯盟學校」採 <a href="https://u9.tku.edu.tw/" target="_blank" rel="noopener">優久大學聯盟</a> 13 所成員校，包含輔大。可再篩選可境外招生的學校，或只看華語生人數大於 0 的學校。圖表、篩選後的名次及匯出資料會同步更新。</p>
 <p class="caution"><b>輔仁大學</b>在教育部 <a href="https://ws.moe.edu.tw/001/Upload/7/relfile/6645/103663/6f95b63c-d2a2-4b53-a7aa-f4a9540eb778.pdf#page=2" target="_blank" rel="noopener">114 年可境外招生名單第 2 頁</a>。兩份校別表均列 0 人，本圖照錄。113 年國際及兩岸教育司校別表列 183 人，114 年列 0 的原因待核對，無法據此認定停招或實際無人就讀。</p>
 <p>以校務資訊公開平臺學3-1 的 147 校為範圍，按學校代碼配對。138 校兩欄有值，另 9 校缺華語生資料，列「未列」且不納入相關係數、中位數及前十名重疊計算。華語生表列 0 的學校仍納入計算。可境外招生名單有 71 個單位，臺大兩個單位合併後共 70 校，當中 55 校表列人數大於 0。可用右上方選單改變比較學校。</p>
 <p><b>如何解讀</b>　Spearman 等級相關係數 ρ 衡量兩項人數排序的一致程度。每校權重相同，並列採平均名次。越接近 1 表示兩邊越常同時居前，接近 0 表示排序關聯較弱。表中名次以當前範圍的選定欄位由多至少計算，同值並列。兩欄長條採同一刻度。散布圖重疊時請從右側選校，放大只改變視野。分組邊界為 500 與 1,000 人，僅供本次比較。</p>
@@ -532,7 +566,7 @@ function refresh(){
  $('#global').setAttribute('aria-label',src?'輔仁大學 114 學年度境外學位生來源分布':'輔仁大學境外生國籍分布');
  $('#atlas').setAttribute('aria-label',src?'校務資訊公開平臺 114 學年度輔大境外學位生國別與身分分布。':'校內世界地圖，依入學年及身分別顯示國別人數。');
  $('#yr').value=mode.year;$('#yr').hidden=platform;$('#yrtxt').textContent=platform?'114 學年度':'入學年';
- $('#roleChoice').hidden=platform;$('#rankChoice').hidden=!platform;
+ $('#roleChoice').hidden=platform;$('#rankChoice').hidden=!platform||pair;$('#pMeasureBar').hidden=!pair;
  document.querySelectorAll('[data-role]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.role===mode.role)));
  keysOn('#noMain',!mode.inc);keysOn('#plusMain',mode.inc);
  const title=src?'境外學位生來源分布':school?'境外學位生校際比較':map?'境外生國籍分布':'境外生入學年比較';
@@ -928,7 +962,7 @@ $('#yr').onchange=e=>{mode.year=+e.target.value;updateView(mode.view)};
 $('#roleChoice').onclick=e=>{let b=e.target.closest('[data-role]');if(!b||mode.role===+b.dataset.role)return;mode.role=+b.dataset.role;updateView(mode.view)};
 $('#noMain').onclick=()=>selectScope(false);
 $('#plusMain').onclick=()=>selectScope(true);
-$('#method').onclick=$('#help').onclick=()=>{stopTour();$('#about').showModal();$('#about').scrollTop=0};
+$('#method').onclick=$('#help').onclick=()=>{stopTour();updatePairLabels();$('#about').showModal();$('#about').scrollTop=0};
 $('#done').onclick=$('#close').onclick=()=>$('#about').close();
 $('#about').onclick=e=>{if(e.target===$('#about'))$('#about').close()};
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('#full').title='請使用瀏覽器的全螢幕功能（F11）';$('#full').textContent='F11'}}
@@ -951,15 +985,46 @@ const centerData={"0001":[783,1,"公立","一般大學","國立政治大學"],"0
 const leagueSchools=new Set(["1028", "1004", "1005", "1003", "1017", "1006", "1015", "1016", "1002", "1001", "1007", "1022", "1008"]);
 const leagueChosen=()=>$('#pType').value==='優久大學聯盟學校';
 const pPageLimit=()=>leagueChosen()?leagueSchools.size:10;
+const pMeasures={
+ foreign:{name:'外國學位生',label:'僅計外國學位生',detail:'學位生只計外國學生，不含僑生、港澳生及陸生。',n:a=>a[0]},
+ all:{name:'境外學位生',label:'境外學位生（含陸生）',detail:'學位生含外國學生、僑生、港澳生及陸生。',n:a=>add(a)},
+ without:{name:'境外學位生',label:'境外學位生（不含陸生）',detail:'學位生含外國學生、僑生及港澳生。',n:a=>add(a.slice(0,3))}
+};
+const pMeasure=()=>pMeasures[$('#pDegree').value];
+const pName=()=>pMeasure().name;
+const restrictRegions=()=>$('#pOrigins').value==='subset';
+const pYLabel=()=>restrictRegions()?'華語生扣除港澳陸國別':'華語生原表全數';
+const pYNote=()=>restrictRegions()?'華語生扣除港澳陸國別。':'華語生採原表人數。';
+// 教育部非學位生國別表，依序列香港、澳門、大陸地區。原表缺校仍保留未列。
+const centerRegions={"0001":[0,0,1],"0004":[7,0,1],"0047":[8,1,0],"1006":[3,0,0],"1012":[2,0,0],"1014":[10,1,0],"1018":[1,0,0]};
+function updatePairLabels(){
+ const label=pName(),x=pMeasure(),y=restrictRegions();
+ $('#pCompareTitle').textContent=label+'多的學校，華語生也多嗎？';
+ $('#pCompareNotes').textContent=x.detail+pYNote();
+ $('#pDegText').textContent=label;
+ $('#pHanText').textContent=y?'華語生人數':'華語文中心';
+ $('#pOrigins').dataset.adjust=y?'1':'0';
+ $('#pPlot').setAttribute('aria-label','散布圖，橫軸為'+x.label+'，縱軸為'+pYLabel()+'。右側可按校查詢。');
+ $('#pair').setAttribute('aria-label',x.label+'與華語文中心逐校比較');
+ $('#pDeg').setAttribute('aria-label','依'+x.label+'人數排序');
+ $('#pHan').setAttribute('aria-label','依'+pYLabel()+'排序');
+ $('#activeMeasure').textContent='本頁目前選取「'+x.label+'」。'+pYNote()+'輔大為 '+fmt(x.n(records.find(d=>d.code==='1002').sub))+' 名'+x.name+'。';
+ $('#csvP').title='匯出 147 校，採用'+x.label+'及'+pYLabel();
+}
 const pairState={selected:'1002',sort:'n',desc:true,page:0,q:'',groups:false,zoom:false};
 const cenURLs=['https://data.gov.tw/dataset/33001','https://stats.moe.gov.tw/files/detail/114/114_ab113.xlsx','https://ws.moe.edu.tw/001/Upload/7/relfile/6645/103663/6f95b63c-d2a2-4b53-a7aa-f4a9540eb778.pdf'];
 const pinNames={'輔仁大學':'輔仁大學','國立臺灣師範大學':'臺師大','國立臺灣大學':'臺大','國立清華大學':'清大','國立成功大學':'成大','國立政治大學':'政大','國立臺北教育大學':'北教大','中國文化大學':'文化大學','臺北城市科技大學':'臺北城市科大','國立中央大學':'中央大學','國立陽明交通大學':'陽明交大','國立臺灣科技大學':'臺科大','國立臺北科技大學':'北科大'};
 const pAbbr=t=>pinNames[t]||t.replace('科技大學','科大').replace(/^國立/,'');
 function pDataset(){
+ const form=pMeasure(),adjust=restrictRegions();
  const all=records.map(d=>{
-  let [han,page,owner,kind,title]=centerData[d.code];
-  return {...d,han,permit:page,owner,kind,title}
- });
+  const [original,page,owner,kind,title]=centerData[d.code];
+  const regions=centerRegions[d.code]||[0,0,0];
+  const han=original==null?null:original-(adjust?add(regions):0);
+  const n=form.n(d.sub);
+  return {...d,n,d:n,han,original,regions,permit:page,owner,kind,title}
+ }).sort((a,b)=>b.n-a.n||a.code.localeCompare(b.code,'en'));
+ all.forEach((d,i)=>{d.rank=i&&d.n===all[i-1].n?all[i-1].rank:i+1;d.i=i});
  const name=$('#pType').value,permit=$('#pScope').value;
  const matchSchool=d=>leagueChosen()?leagueSchools.has(d.code):(!name||d.kind===name||d.owner+d.kind===name);
  const sub=all.filter(d=>matchSchool(d)&&(permit==='all'||(permit==='permit'?d.permit:d.han>0)));
@@ -1001,6 +1066,7 @@ function pBands(rows){
  return [['未滿 500 人',rows.filter(d=>d.n<500)],['500 至 999 人',rows.filter(d=>d.n>=500&&d.n<1000)],['1,000 人以上',rows.filter(d=>d.n>=1000)]].map(([label,z])=>({label,count:z.length,m:pMid(z)}))
 }
 function pOverview(){
+ updatePairLabels();
  const {pairs,sub}=pDataset(),r=rho(pairs),[n,inter]=pOverlap(pairs);
  let sign=r==null?'無法計算相關':Math.abs(r)<.005?'無明顯等級相關':r>0?'呈正相關':'呈負相關';
  $('#pStatement').innerHTML='<span>'+pairs.length+' 校整體'+sign+'</span><b title="Spearman 等級相關係數，並列者採平均名次">ρ = '+(r===null?'—':r.toFixed(2))+'</b>';
@@ -1008,7 +1074,7 @@ function pOverview(){
  $('#pOverlap').title=inter.map(d=>d.title).join('、');
  $('#pairNumber').textContent='共 '+sub.length+' 校';
  $('#pDown').title='匯出目前篩選的 '+sub.length+' 校（搜尋僅用於定位學校）';
- $('#credit').textContent='學位生取自校務資訊公開平臺（'+udbScope()+'），華語生取自教育部校別表。'+(sub.length>pairs.length?(sub.length-pairs.length)+' 校未列，排除於分析之外。':'')+'相關性無法說明華語生是否升讀同校。';
+ $('#credit').textContent='校務資訊公開平臺學3-7、教育部華語生統計。'+(sub.length>pairs.length?(sub.length-pairs.length)+' 校未列，未納入分析。':'')+'學籍身分無法直接反映華語需求，兩項人數也無法推算留校升學率。';
 }
 function pSorted(){
  const p=pairState,k=p.sort,rev=p.desc?-1:1;
@@ -1030,7 +1096,7 @@ function pSorted(){
 }
 function pRow(d,pin=false){
  const val=(a,m,isC)=>'<span class="pVal">'+(a===null?'':'<i><i style="width:'+(a?Math.max(1.6,100*a/m):0)+'%"></i></i>')+'<b class="'+(!a?'pZero':'')+'">'+pNum(a)+(isC&&d.code==='1002'?'*':'')+'</b></span>';
- return '<button class="pRow '+(d.code==='1002'?'pLocal ':'')+(d.code===pairState.selected?'selected':'')+'" aria-pressed="'+(d.code===pairState.selected)+'" data-pcode="'+d.code+'" title="'+d.name+'　境外學位生 '+fmt(d.n)+' 人，華語文中心'+(d.han===null?'未列':'表列 '+fmt(d.han)+' 人')+'"><span class="pFirst">'+(pin?'本校':d.order)+'</span><span class="pName" '+(d.title.length>9?'style="font-size:16px"':'')+'>'+d.title+'</span>'+val(d.n,4567,false)+val(d.han,4567,true)+'</button>';
+ return '<button class="pRow '+(d.code==='1002'?'pLocal ':'')+(d.code===pairState.selected?'selected':'')+'" aria-pressed="'+(d.code===pairState.selected)+'" data-pcode="'+d.code+'" title="'+d.name+'　'+pName()+' '+fmt(d.n)+' 人，華語文中心'+(d.han===null?'未列':(restrictRegions()?'扣除港澳陸國別後 ':'表列 ')+fmt(d.han)+' 人')+'"><span class="pFirst">'+(pin?'本校':d.order)+'</span><span class="pName" '+(d.title.length>9?'style="font-size:16px"':'')+'>'+d.title+'</span>'+val(d.n,4567,false)+val(d.han,4567,true)+'</button>';
 }
 function pList(){
  const p=pairState,rows=pSorted(),limit=pPageLimit(),np=Math.max(1,Math.ceil(rows.length/limit));
@@ -1054,13 +1120,14 @@ function pFocus(){
  const {all,sub}=pDataset(),sel=pairState.selected;
  const d=all.find(d=>d.code===sel);
  const box=$('#pFocus');box.classList.toggle('isfu',sel==='1002');
- if(!d){box.innerHTML='<div class="pLineNote">點選圖中的圓點或右側校名，可對照境外學位生和華語生人數。</div>';return}
+ if(!d){box.innerHTML='<div class="pLineNote">點選圖中的圓點或右側校名，可對照學位生和華語生人數。</div>';return}
  let inside=sub.some(r=>r.code===sel),info=d.owner+d.kind+'　'+(inside?(d.han===null?'未列華語生人數':d.permit?'列入可境外招生名單':'未列入可境外招生名單'):'僅供對照，未納入此組');
- box.innerHTML='<div><b style="font-size:'+(d.title.length>12?19:d.title.length>9?22:26)+'px">'+d.title+'</b><span>'+info+'</span></div><div class="pMetric"><span>境外學位生</span><b>'+fmt(d.n)+'</b><small>人</small></div><div class="pMetric"><span>華語文中心</span>'+(d.han===null?'<b class="pMissing">未列</b>':'<b>'+fmt(d.han)+'</b><small>人'+(sel==='1002'?'＊':'')+'</small>')+'</div>';
+ const rank=inside?'<span class="pPeerRank">第 '+(1+sub.filter(r=>r.n>d.n).length)+' 名</span>':'';
+ box.innerHTML='<div><b style="font-size:'+(d.title.length>12?19:d.title.length>9?22:26)+'px">'+d.title+'</b><span>'+info+'</span></div><div class="pMetric"><span>'+pName()+rank+'</span><b>'+fmt(d.n)+'</b><small>人</small></div><div class="pMetric"><span>'+(restrictRegions()?'華語生（扣除港澳陸）':'華語文中心')+'</span>'+(d.han===null?'<b class="pMissing">未列</b>':'<b>'+fmt(d.han)+'</b><small>人'+(sel==='1002'?'＊':'')+'</small>')+'</div>';
 }
 function pGroups(){
  const {pairs}=pDataset(),bands=pBands(pairs),max=Math.max(1,...bands.map(b=>b.m));
- $('#pGroupPlot').innerHTML='<div class="pGroupTitle">依境外學位生人數分組，比較各組華語生人數的中位數</div><div class="pGroupHeader"><span>境外學位生</span><span>學校數</span><span>華語生人數中位數</span><span style="text-align:right">單位為人</span></div>'+bands.map(b=>'<div class="pGroupRow"><b>'+b.label+'</b><span>'+b.count+' 校</span><i><i style="width:'+b.m*100/max+'%"></i></i><span>'+(b.m==null?'—':pNum(b.m))+'</span></div>').join('')+'<div class="pGroupFoot">每校只計一次。中位數是各校人數排序後的中間值，校數為偶數時取中間兩校的平均。</div>';
+ $('#pGroupPlot').innerHTML='<div class="pGroupTitle">依'+pName()+'人數分組，比較各組華語生人數的中位數</div><div class="pGroupHeader"><span>'+pName()+'</span><span>學校數</span><span>華語生人數中位數</span><span style="text-align:right">單位為人</span></div>'+bands.map(b=>'<div class="pGroupRow"><b>'+b.label+'</b><span>'+b.count+' 校</span><i><i style="width:'+b.m*100/max+'%"></i></i><span>'+(b.m==null?'—':pNum(b.m))+'</span></div>').join('')+'<div class="pGroupFoot">每校只計一次。中位數是各校人數排序後的中間值，校數為偶數時取中間兩校的平均。</div>';
 }
 function pDraw(animateIn=false){
  const p=pairState,groups=p.groups;
@@ -1076,8 +1143,8 @@ function pDraw(animateIn=false){
  const items=[];
  const txt=(x,y,t,a='start',cls='',attrs='')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" class="'+cls+'" '+attrs+'>'+t+'</text>';
  const line=(x1,y1,x2,y2,stroke='#dbe6e9',extra='')=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="1.2" '+extra+'/>';
- items.push(txt(xl,27,'華語文中心學生（人）','start','pAxisTitle'));
- items.push(txt((xl+xr)/2,457,'境外學位生（人）','middle','pAxisTitle'));
+ items.push(txt(xl,27,restrictRegions()?'華語生扣除港澳陸國別（人）':'華語文中心學生（人）','start','pAxisTitle'));
+ items.push(txt((xl+xr)/2,457,pName()+'（人）','middle','pAxisTitle'));
  items.push('<g id="pZoom" role="button" tabindex="0" aria-label="'+(p.zoom?'顯示完整分布':'放大左下密集區')+'" style="cursor:pointer"><rect x="725" y="1" width="177" height="35" rx="7" fill="#eaf4f3"/>'+txt(813,25,p.zoom?'↙  回到完整範圍':'＋  放大左下區域','middle','', 'style="fill:#006862;font-weight:600"')+'</g>');
  if(p.zoom)items.push(txt(705,25,'畫面內 '+rows.length+' / '+pairs.length+' 校','end'));
  else items.push(txt(705,25,'每點代表一校，同值會重疊','end'));
@@ -1164,6 +1231,12 @@ function pRender(newSelection=false){
 function pReset(){
  $('#pType').value='';$('#pScope').value='all';Object.assign(pairState,{selected:'1002',sort:'n',desc:true,groups:false});pRender(true)
 }
+$('#pDegree').onchange=$('#pOrigins').onchange=()=>{
+ const p=pairState;p.page=0;p.zoom=false;p.q=$('#pSearch').value='';
+ const {sub}=pDataset();
+ if(!sub.some(r=>r.code===p.selected))p.selected=sub[0]?.code||null;
+ pRender()
+};
 $('#pType').onchange=$('#pScope').onchange=()=>{pairState.selected='1002';pRender(true)};
 $('#pScatter').onclick=()=>{pairState.groups=false;pDraw(true)};
 $('#pGroups').onclick=()=>{pairState.groups=true;pDraw()};
@@ -1188,7 +1261,7 @@ $('#pPlot').onpointermove=e=>{
  if(!b){tip.hidden=true;return}
  const d=pDataset().all.find(r=>r.code===b.dataset.pcode),box=$('#pPlot').getBoundingClientRect();
  const x=(e.clientX-box.x)*946/box.width,y=(e.clientY-box.y)*467/box.height;
- tip.innerHTML='<b>'+d.title+'</b>境外學位生　'+fmt(d.n)+' 人<br>華語文中心　'+fmt(d.han)+' 人'+(d.code==='1002'?'（表列值）':'');
+ tip.innerHTML='<b>'+d.title+'</b>'+pName()+'　'+fmt(d.n)+' 人<br>'+(restrictRegions()?'華語生（扣除港澳陸）':'華語文中心')+'　'+fmt(d.han)+' 人'+(d.code==='1002'?'（表列值）':'');
  tip.hidden=false;
  tip.style.left=(x+tip.offsetWidth+24<940?x+16:x-tip.offsetWidth-16)+'px';tip.style.top=clamp(y-55,2,462-tip.offsetHeight)+'px'
 };
@@ -1199,10 +1272,12 @@ function pArrow(delta){
  i=i===-1?(delta>0?0:rows.length-1):(i+delta+rows.length)%rows.length;pairState.page=Math.floor(i/pPageLimit());pSelect(rows[i].code)
 }
 function pExport(full=false){
- let {all,sub}=pDataset(),rows=full?all:sub,order=(d,k)=>d[k]===null?'':1+rows.filter(v=>v[k]!=null&&v[k]>d[k]).length;
- let file='114學年度_境外學位生與華語文中心逐校比較_'+udbScope()+(full?'':('_'+($('#pType').value||'全部校院')+'_'+$('#pScope').selectedOptions[0].textContent));
- let head=['校名','境外學位生人數','華語文中心表列人數','學位生名次','華語生名次','設立別','校院類型','學校代碼','列入114年可境外招生名單','名單頁碼','列入相關計算','說明','114學年度學位生範圍','外國學生','僑生','港澳生','陸生（原數）','學位生來源','華語生來源','華語生校別核對表','可境外招生名單'];
- exportCSV(file,[head,...rows.map(d=>[d.title,d.n,d.han??'',order(d,'n'),order(d,'han'),d.owner,d.kind,d.code,d.permit?'是':'否',d.permit||'',d.han===null?'否':'是',d.han===null?'華語生校別表未列，不補零':d.code==='1002'?'官方表列 0，實際人數待校內核對':d.han===0?'表列 0，無法據此判定有無中心':'','日間學制在學學位生（'+udbScope()+'）',...d.sub,udbUrl+'/StatForeignStudentGroupByIdentity/Index',cenURLs[1],cenURLs[0],cenURLs[2]])]);
+ const {all,sub}=pDataset(),rows=full?all:sub;
+ const order=(d,k)=>d[k]===null?'':1+rows.filter(v=>v[k]!=null&&v[k]>d[k]).length;
+ const form=pMeasure(),region=restrictRegions(),fName=form.label.replace('僅計','');
+ const file='114學年度_'+fName+'與華語文中心逐校比較'+(region?'_華語生扣除港澳陸':'')+(full?'':('_'+($('#pType').value||'全部校院')+'_'+$('#pScope').selectedOptions[0].textContent));
+ const head=['校名',form.name+'人數',region?'華語生人數（扣除港澳陸國別）':'華語文中心表列人數',form.name+'名次','華語生名次','設立別','校院類型','學校代碼','列入114年可境外招生名單','名單頁碼','列入相關計算','說明','114學年度學位生範圍','華語生範圍','外國學生（原數）','僑生（原數）','港澳生（原數）','陸生（原數）','華語中心原表合計','華語生香港國別','華語生澳門國別','華語生大陸地區國別','學位生來源','華語生來源','華語生校別核對表','華語生國別資料','可境外招生名單'];
+ exportCSV(file,[head,...rows.map(d=>[d.title,d.n,d.han??'',order(d,'n'),order(d,'han'),d.owner,d.kind,d.code,d.permit?'是':'否',d.permit||'',d.han===null?'否':'是',d.han===null?'華語生校別表未列，不補零':d.code==='1002'?'官方表列 0，實際人數待校內核對':d.original===0?'表列 0，無法據此判定有無中心':'','日間學制，'+form.label,pYLabel()+'（國別表無僑生身分欄）',...d.sub,d.original??'',...(d.original===null?['','','']:d.regions),udbUrl+'/StatForeignStudentGroupByIdentity/Index',cenURLs[1],cenURLs[0],'https://data.gov.tw/dataset/6289',cenURLs[2]])]);
 }
 $('#pDown').onclick=()=>pExport();$('#csvP').onclick=()=>pExport(true);
 
